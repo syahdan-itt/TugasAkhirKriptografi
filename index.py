@@ -11,8 +11,12 @@ app.include_router(transaction_router)
 
 @app.get("/")
 def main():
-    return {
+    from src.Services.Cryptograph.JWTService import generate_signature, default_header
+    payload: dict = {
         "status": "success",
         "message": "Welcome to the Transaction API",
-        "JWT_SECRET": os.getenv("JWT_SECRET")
+        "amount": 1000,
+    }
+    return {
+        "token": generate_signature(default_header, payload)
     }

@@ -11,10 +11,7 @@ def base64_urlsafe_encode(data: dict) -> str:
     Returns:
         str: A URL-safe base64-encoded string.
     """
-    json_data = json.dumps({
-        "type": "JWT",
-        "alg": "HS256",
-    })
+    json_data = json.dumps(data)
     # kegunaan json.dumps() untuk mengubah data menjadi string JSON
     # dan harus mengubah ("+") menjadi ("-"), ("/") menjadi ("_"), dan ("=") dibuang untuk membuatnya URL-safe
     return base64.urlsafe_b64encode(json_data.encode()).rstrip(b'=').decode()
