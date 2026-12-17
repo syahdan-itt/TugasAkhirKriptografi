@@ -2,3 +2,6 @@ fastapi[standard]
 uvicorn[standard]
 cryptography
 python-dotenv
+sqlmodel
+pydantic
+pymysql
