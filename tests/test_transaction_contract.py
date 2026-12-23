@@ -85,14 +85,9 @@ def test_request_examples_are_valid_json_for_their_contracts() -> None:
     assert JWTTransactionRequest.model_validate(jwt_request).transaction
 
 
-def test_contract_routes_do_not_return_false_success() -> None:
+def test_contract_rejects_non_integer_amount() -> None:
     client = TestClient(app)
-    jwt_response = client.post(
-        "/transaction", json={"transaction": "<JWT compact>"}
-    )
 
-    # Path A is implemented (task 009, see test_plain_json.py); B follows in 010.
-    assert jwt_response.status_code == 501
     assert client.post(
         "/transaction-without-jwt", json={**SAMPLE, "amount": 10.5}
     ).status_code == 422

@@ -2,6 +2,11 @@
 from datetime import datetime, timezone
 
 from src.Requests.TransactionRequest import TransactionRequest
+from src.Services.Cryptograph.JWTService import (
+    TokenExpiredError,
+    TokenValidationError,
+    verify_transaction_token,
+)
 from src.Responses.TransactionResponse import TransactionAccepted
 
 MAX_LIFETIME_SECONDS = 60
@@ -53,3 +58,23 @@ def process_plain_transaction(transaction: TransactionRequest) -> TransactionAcc
     """
     enforce_transaction_rules(transaction)
     return accepted(transaction)
+
+
+def verify_jwt_transaction(token: str) -> TransactionRequest:
+    """B, step 1: HS256 verification, then the same data rules as A.
+
+    The returned object is the only source of transaction data for B; the
+    request body itself is never trusted. Nothing is written to a database here.
+    """
+    try:
+        transaction = verify_transaction_token(token)
+    except TokenExpiredError as exc:
+        raise TransactionRejected(TOKEN_EXPIRED, "Token has expired.") from exc
+    except TokenValidationError as exc:
+        raise TransactionRejected(TOKEN_INVALID, "Token is not valid.") from exc
+    enforce_transaction_rules(transaction)
+    return transaction
+
+
+def process_jwt_transaction(token: str) -> TransactionAccepted:
+    return accepted(verify_jwt_transaction(token))

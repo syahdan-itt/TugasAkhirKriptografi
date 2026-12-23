@@ -2,7 +2,13 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from src.Services.TransactionService import SCHEMA_INVALID, TransactionRejected
+from src.Services.TransactionService import (
+    SCHEMA_INVALID,
+    TOKEN_MISSING,
+    TransactionRejected,
+)
+
+JWT_ROUTE = "/transaction"
 
 
 def _sanitized_errors(exc: RequestValidationError) -> list[dict[str, object]]:
@@ -11,6 +17,18 @@ def _sanitized_errors(exc: RequestValidationError) -> list[dict[str, object]]:
         {"loc": list(error["loc"]), "msg": error["msg"], "type": error["type"]}
         for error in exc.errors()
     ]
+
+
+def _category(request: Request, exc: RequestValidationError) -> str:
+    if request.url.path == JWT_ROUTE:
+        for error in exc.errors():
+            location = tuple(error["loc"])
+            if error["type"] in {"missing", "string_too_short"} and location in {
+                ("body",),
+                ("body", "transaction"),
+            }:
+                return TOKEN_MISSING
+    return SCHEMA_INVALID
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -22,8 +40,8 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def handle_validation(_: Request, exc: RequestValidationError) -> JSONResponse:
+    async def handle_validation(request: Request, exc: RequestValidationError) -> JSONResponse:
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            content={"category": SCHEMA_INVALID, "detail": _sanitized_errors(exc)},
+            content={"category": _category(request, exc), "detail": _sanitized_errors(exc)},
         )

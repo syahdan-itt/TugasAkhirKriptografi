@@ -1,14 +1,17 @@
 from collections.abc import Iterator
 
 from sqlmodel import Session
-from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter
 
 from src.core import database
 
 from src.Requests.JWTTransactionRequest import JWTTransactionRequest
 from src.Requests.TransactionRequest import TransactionRequest
 from src.Responses.TransactionResponse import TransactionAccepted
-from src.Services.TransactionService import process_plain_transaction
+from src.Services.TransactionService import (
+    process_jwt_transaction,
+    process_plain_transaction,
+)
 
 router = APIRouter(tags=["Transaction integrity"])
 
@@ -32,11 +35,11 @@ async def transaction_without_jwt(request: TransactionRequest) -> TransactionAcc
 
 @router.post(
     "/transaction",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
-    description="B · A compact JWT signed with HS256, without user authentication.",
+    response_model=TransactionAccepted,
+    description=(
+        "B · One compact JWT (HS256) in `transaction`, no user authentication. "
+        "The signature and claims are verified before any transaction data is used."
+    ),
 )
-async def transaction_with_jwt(request: JWTTransactionRequest) -> None:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="JWT transaction processing is scheduled in task 010.",
-    )
+async def transaction_with_jwt(request: JWTTransactionRequest) -> TransactionAccepted:
+    return process_jwt_transaction(request.transaction)

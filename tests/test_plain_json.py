@@ -84,8 +84,7 @@ def test_plain_path_never_calls_the_jwt_verifier(client, monkeypatch) -> None:
     def forbidden(*_: object, **__: object) -> None:
         raise AssertionError("JWT verifier must not run on path A")
 
-    monkeypatch.setattr("src.Services.Cryptograph.JWTService.verify_transaction_token", forbidden)
+    monkeypatch.setattr(TransactionService, "verify_transaction_token", forbidden)
     monkeypatch.setattr("src.Services.Cryptograph.JWTService.jwt.decode", forbidden)
-    assert not hasattr(TransactionService, "verify_transaction_token")
 
     assert client.post(URL, json=make_payload()).status_code == 200
