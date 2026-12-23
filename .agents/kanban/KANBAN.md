@@ -2,9 +2,9 @@
 
 [Analisis awal](ANALISIS.md) · [Panduan kerja](../../.agents/README.md) · [Tugas 4](../../Tugas4_JESON.pdf)
 
-**21 kartu** · 13 not-started · 0 in-progress · 8 done
+**21 kartu** · 12 not-started · 0 in-progress · 9 done
 
-**Berikutnya** [009 · Implementasikan registrasi akun](not-started/009-registrasi.md)
+**Berikutnya** [010 · Hubungkan login, access token dan profil](not-started/010-login-me.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -18,7 +18,7 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [006 · Lengkapi model pengguna, transaksi dan jti terpakai](done/006-model-database.md) | done | M3 | Sirojul | 004, 005 |
 | [007 · Lengkapi penerbitan dan verifikasi JWT](done/007-verifikasi-jwt.md) | done | M3 | Syahdan | 003, 005 |
 | [008 · Siapkan data sintetis dan pengujian API terisolasi](done/008-lingkungan-pytest.md) | done | M3 | Mahardika | 005 |
-| [009 · Implementasikan registrasi akun](not-started/009-registrasi.md) | not-started | M3 | Syahdan | 006, 008 |
+| [009 · Implementasikan registrasi akun](done/009-registrasi.md) | done | M3 | Syahdan | 006, 008 |
 | [010 · Hubungkan login, access token dan profil](not-started/010-login-me.md) | not-started | M3 | Syahdan | 007, 009 |
 | [011 · Terbitkan token transaksi dari body kanonik](not-started/011-prepare.md) | not-started | M3 | Syahdan | 004, 010 |
 | [012 · Verifikasi dan simpan transaksi satu kali](not-started/012-simpan-transaksi.md) | not-started | M3 | Syahdan dan Sirojul | 006, 011 |
