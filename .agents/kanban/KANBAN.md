@@ -4,9 +4,9 @@
 
 **A** `POST /transaction-without-jwt` menerima plain JSON. **B** `POST /transaction` memverifikasi JWT HS256 (RFC 7519). Keduanya tanpa autentikasi pengguna.
 
-**21 kartu** · 4 not-started · 0 in-progress · 17 done
+**21 kartu** · 3 not-started · 0 in-progress · 18 done
 
-**Berikutnya** [018 · Dokumentasikan lingkungan dan protokol eksperimen](not-started/018-protokol-uji.md)
+**Berikutnya** [019 · Hitung median hasil dan overhead JWT](not-started/019-hasil-performa.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -29,7 +29,7 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [015 · Bandingkan perubahan data dan uji replay U9–U11](done/015-uji-integritas.md) | done | M4 | Mahardika | 009, 012, 013 |
 | [016 · Pisahkan pengukuran A/B dari penyimpanan](done/016-mode-pengukuran.md) | done | M4 | Syahdan dan Mahardika | 009, 010, 012 |
 | [017 · Ukur A dan B dengan k6 lokal](done/017-skrip-k6.md) | done | M4 | Mahardika | 016 |
-| [018 · Dokumentasikan lingkungan dan protokol eksperimen](not-started/018-protokol-uji.md) | not-started | M4 | Sirojul dan Mahardika | 005 |
+| [018 · Dokumentasikan lingkungan dan protokol eksperimen](done/018-protokol-uji.md) | done | M4 | Sirojul dan Mahardika | 005 |
 | [019 · Hitung median hasil dan overhead JWT](not-started/019-hasil-performa.md) | not-started | M4 | Mahardika dan Fadella | 017, 018 |
 | [020 · Verifikasi paper dan siapkan tabel penelitian](not-started/020-metode-paper.md) | not-started | M4 | Fadella | 001 |
 | [021 · Finalisasi laporan, presentasi dan repositori](not-started/021-laporan-demo.md) | not-started | M5 | Tim JESON | 011, 014, 015, 019, 020 |
