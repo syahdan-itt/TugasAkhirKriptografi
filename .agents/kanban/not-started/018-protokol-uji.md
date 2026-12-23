@@ -1,24 +1,24 @@
-# 018 · Tetapkan HTTPS lokal dan catat lingkungan pengukuran
+# 018 · Dokumentasikan lingkungan dan protokol eksperimen
 
-**Tahap** M4 · **PIC** Sirojul
+**Tahap** M4 · **PIC** Sirojul dan Mahardika
 
-**Prasyarat** 002
+**Prasyarat** 005
 
-**Acuan** Tugas 4 §2.3, §3, §5.1–5.3
+**Acuan** Tugas 4 §2.3, §4.4, §5.3
 
 ## Titik awal
 
-README menjelaskan HTTP lokal. Belum ada keterangan HTTPS atau spesifikasi laptop pengukuran.
+Docker membantu menyamakan konfigurasi. Spesifikasi host tetap memengaruhi pengukuran.
 
 ## Kriteria selesai
 
-- [ ] Siapkan HTTPS lokal dengan mkcert atau sertifikat lokal lain. Bila hanya HTTP lokal tersedia, tulis keterbatasannya sesuai alternatif PDF.
-- [ ] Catat CPU, RAM, OS, versi perangkat lunak, konfigurasi server, protokol dan lokasi generator beban. Gunakan laptop yang sama untuk semua skenario.
+- [ ] Catat CPU, RAM, OS, versi Python, k6, image, batas sumber daya Docker, jumlah worker, jaringan dan lokasi generator beban.
+- [ ] Gunakan host yang sama. Tetapkan pemanasan, urutan A/B, jumlah pengulangan, ukuran payload, jeda dan cara menandai percobaan gagal.
 
 ## Cara memeriksa
 
-Cek koneksi API dari klien uji dengan protokol yang dipilih dan dokumentasikan cara reproduksi tanpa menyimpan kunci privat di repo.
+Simpan perintah reproduksi dan tabel konfigurasi. Periksa kesetaraan kondisi A dan B sebelum mengumpulkan data.
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+Isi saat selesai dengan berkas, perintah dan hasil aktual.

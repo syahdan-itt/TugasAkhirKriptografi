@@ -1,24 +1,24 @@
-# 013 · Catat alasan penolakan API
+# 013 · Catat penolakan pada kedua jalur
 
 **Tahap** M3 · **PIC** Syahdan
 
-**Prasyarat** 010, 012
+**Prasyarat** 009, 010, 012
 
-**Acuan** Tugas 4 §2.1 butir 6, §4.2
+**Acuan** Tugas 4 §2.1 butir 4
 
 ## Titik awal
 
-Belum ditemukan pencatatan penolakan pada controller maupun service.
+Respons validasi FastAPI dapat terjadi sebelum handler dipanggil.
 
 ## Kriteria selesai
 
-- [ ] Samakan pencatatan penolakan untuk autentikasi, validasi request, token, hash tidak cocok dan pemakaian ulang `jti`.
-- [ ] Sertakan waktu, endpoint, status dan kategori alasan. Hindari password, secret, token utuh dan isi transaksi sensitif.
+- [ ] Catat waktu, rute, status dan kategori alasan untuk skema salah, token hilang atau tidak valid, kedaluwarsa dan jti terpakai.
+- [ ] Hindari token utuh, secret dan body mentah di log maupun pesan kesalahan. Pastikan setiap penolakan tercatat satu kali.
 
 ## Cara memeriksa
 
-Gunakan penangkapan log pytest untuk memeriksa penolakan tercatat dengan alasan yang sesuai dan nilai rahasia sintetis tidak muncul.
+Periksa log dengan caplog pada kegagalan validasi FastAPI dan penolakan service. Cocokkan respons dengan kategori log.
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+Isi saat selesai dengan berkas, perintah dan hasil aktual.

@@ -1,25 +1,25 @@
-# 012 · Verifikasi dan simpan transaksi satu kali
+# 012 · Simpan transaksi valid dan cegah pemakaian ulang jti
 
-**Tahap** M3 · **PIC** Syahdan dan Sirojul
+**Tahap** M3 · **PIC** Sirojul dan Syahdan
 
-**Prasyarat** 006, 011
+**Prasyarat** 006, 010
 
-**Acuan** Tugas 4 §2.1, §4.1–4.3
+**Acuan** Tugas 4 §1.1, §2.1, §4.3 U11
 
 ## Titik awal
 
-`transactions_with_jwt()` masih mengembalikan `{}`. Belum ada pembandingan hash, pencatatan pemakaian token atau penyimpanan transaksi.
+Tabel jti sudah ada. Service penyimpanan masih berupa placeholder.
 
 ## Kriteria selesai
 
-- [ ] Pada `POST /transactions`, validasi access token dan token transaksi beserta masa berlakunya.
-- [ ] Hitung ulang SHA-256 body kanonik, lalu cocokkan dengan `tx_hash` memakai `hmac.compare_digest`. Tolak bila berbeda.
-- [ ] Catat `jti` terpakai dan simpan transaksi dalam satu transaksi database. Tangani konflik duplikat serta rollback bila gagal.
+- [ ] Dalam mode fungsional B, simpan transaksi dan jti unik secara atomik hanya setelah validasi berhasil.
+- [ ] Tolak penggunaan kedua termasuk saat permintaan bersamaan. Catat penolakan tanpa menambah transaksi. Pulihkan kedua tabel jika salah satu penulisan gagal.
+- [ ] Pisahkan penyimpanan dari verifikasi agar pengukuran 016 dapat berjalan tanpa database.
 
 ## Cara memeriksa
 
-Uji prepare → transaksi sukses → pengiriman ulang ditolak. Pastikan hanya ada satu transaksi dan satu catatan `jti`. Uji kegagalan tidak menyimpan sebagian data.
+Uji satu transaksi valid, duplikasi, dua pengiriman bersamaan dan kegagalan tulis. Verifikasi jumlah baris di kedua tabel dan ulangi uji integrasi di MySQL.
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+Isi saat selesai dengan berkas, perintah dan hasil aktual.

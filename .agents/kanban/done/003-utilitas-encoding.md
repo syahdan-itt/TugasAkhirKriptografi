@@ -1,20 +1,20 @@
-# 003 · Uji fungsi dasar Base64URL dan tanda tangan HS256
+# 003 · Periksa helper Base64URL dan HS256 yang tersedia
 
 **Tahap** M3 · **PIC** Syahdan
 
 **Prasyarat** 001
 
-**Acuan** Tugas 4 §3
+**Acuan** Tugas 4 §2.2, §5.1
 
 ## Hasil
 
-`src/Services/JSONService.py` menyediakan encode/decode JSON. `src/Services/Cryptograph/JWTService.py` memuat secret dari environment dan menyediakan fungsi tanda tangan serta pembandingan dengan `hmac.compare_digest`.
+`src/Services/JSONService.py` menangani Base64URL dan `src/Services/Cryptograph/JWTService.py` menggunakan PyJWT.
 
 ## Kriteria selesai
 
-- [x] Contoh JSON yang dienkode lalu didekode menghasilkan data awal.
-- [x] Token yang dibuat dari klaim sintetis valid dapat dibaca kembali oleh helper yang sama.
+- [x] Periksa encode dan decode JSON sederhana.
+- [x] Periksa pembuatan dan verifikasi token sintetis pada helper lama.
 
 ## Bukti
 
-Dua uji putar balik dengan secret sementara menghasilkan `True`. Uji ini hanya mencakup input valid. Kebijakan verifikasi dan integrasi endpoint ada di 007 dan 010.
+Kedua pemeriksaan di venv menghasilkan True dengan secret sementara. Pengujian kontrak baru dilakukan melalui 007 dan 014.

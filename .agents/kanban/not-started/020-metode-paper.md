@@ -1,25 +1,25 @@
-# 020 · Verifikasi metode paper dan siapkan tabel hasil
+# 020 · Verifikasi paper dan siapkan tabel penelitian
 
 **Tahap** M4 · **PIC** Fadella
 
 **Prasyarat** 001
 
-**Acuan** Tugas 4 §1–1.1, §4.4, §5.1
+**Acuan** Tugas 4 §1, §4.4, §5.1
 
 ## Titik awal
 
-Tugas 4 menyebut angka 44,8 ms dari abstrak. Rincian pengukuran dan algoritma masih perlu diperiksa pada [paper acuan](https://doi.org/10.29207/resti.v4i4.1973).
+Angka 44,8 ms masih dikutip dari abstrak [paper](https://doi.org/10.29207/resti.v4i4.1973).
 
 ## Kriteria selesai
 
-- [ ] Baca metode dan hasil. Catat halaman, algoritma JWT, alat, jumlah request dan arti 44,8 ms. Tandai informasi yang tidak dilaporkan.
-- [ ] Siapkan tabel ID uji, ekspektasi, aktual dan hasil U1–U11, serta tabel beban, pengulangan dan metrik A/B/C.
-- [ ] Pisahkan hasil replikasi dari pengembangan tim. Perlakukan angka paper sebagai konteks karena perbedaan lingkungan.
+- [ ] Periksa algoritma, jenis pengukuran, alat, jumlah request dan arti 44,8 ms. Sertakan halaman atau tandai jika tidak dilaporkan.
+- [ ] Pisahkan replikasi dari pengembangan tim. Gunakan angka paper hanya sebagai konteks. Siapkan tabel kasus fungsional dan hasil A/B.
+- [ ] Tambahkan rujukan primer RFC 7519 dan HS256 pada laporan. Tinjau ketidaksesuaian dokumen yang dicatat di ANALISIS.md.
 
 ## Cara memeriksa
 
-Sertakan rujukan halaman untuk setiap klaim yang terkonfirmasi. Jangan menetapkan 44,8 ms sebagai ambang kelulusan.
+Cocokkan setiap klaim dengan sumber. Jangan gunakan angka paper sebagai ambang kelulusan.
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+Isi saat selesai dengan berkas, perintah dan hasil aktual.

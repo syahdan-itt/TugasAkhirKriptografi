@@ -64,9 +64,12 @@ def main():
         rows.append(f"| {link} | {state} | {phase} | {pic} | {', '.join(deps) or '-'} |")
     first = min(ready) if ready else None
     lines = [
-        "# Kanban JESON · Integritas transaksi dengan JWT", "",
-        "[Analisis awal](ANALISIS.md) · [Panduan kerja](../../.agents/README.md) · "
+        "# JESON · Integritas request transaksi · Plain JSON vs JWT", "",
+        "[Analisis dan kontrak](ANALISIS.md) · [Panduan kerja](../README.md) · "
         "[Tugas 4](../../Tugas4_JESON.pdf)", "",
+        "**A** `POST /transaction-without-jwt` menerima plain JSON. "
+        "**B** `POST /transaction` memverifikasi JWT HS256 (RFC 7519). "
+        "Keduanya tanpa autentikasi pengguna.", "",
         f"**{len(cards)} kartu** · {summary}", "",
         f"**Berikutnya** {first[2]}" if first else "Semua kartu selesai.", "",
         "Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. "

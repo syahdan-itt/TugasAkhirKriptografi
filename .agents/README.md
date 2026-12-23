@@ -1,6 +1,6 @@
 # Panduan kerja JESON
 
-Buka [papan Kanban](kanban/KANBAN.md) dan [analisis awal](kanban/ANALISIS.md). Kartu hanya berada di `.agents/kanban/`. Folder ini juga berisi petunjuk dan alat bantu.
+Buka [papan Kanban](kanban/KANBAN.md) dan [kontrak A/B](kanban/ANALISIS.md). Kartu hanya berada di `.agents/kanban/`. Gunakan nomor dan judul terbaru, terutama untuk 009–011. Fokus pada integritas request plain JSON dan JWT transaksi tanpa autentikasi pengguna.
 
 ## Menjalankan satu kartu
 
@@ -22,4 +22,4 @@ Skrip hanya memakai pustaka standar Python 3.11+. Gunakan `python` sebagai pengg
 
 Mengacu pada §5.1, Sirojul Millah menangani koordinasi, database dan lingkungan. Muhamad Syahdan Farisqi menangani API dan layanan. Mahardika Rafi Adiwidya menangani pengujian. Fadella Aly Ramadani menangani paper, tabel dan presentasi. PIC per kartu adalah usulan berdasarkan peran tersebut.
 
-Gunakan akun sintetis dan database terpisah untuk uji. Jangan menyertakan nilai `.env`, kredensial atau token dalam bukti. Cek perubahan lokal sebelum mengedit karena beberapa file awal belum masuk Git.
+Gunakan transaksi sintetis dan database terpisah untuk uji. Jangan menyertakan nilai `.env`, kredensial atau token dalam bukti. Aplikasi menargetkan Python 3.15+ dalam Docker. Pastikan tim memakai PDF revisi yang sama.

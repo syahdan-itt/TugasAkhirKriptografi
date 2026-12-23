@@ -1,20 +1,20 @@
-# 001 · Dokumentasikan cakupan replikasi
+# 001 · Tetapkan dua kasus integritas request
 
 **Tahap** M2 · **PIC** Tim JESON
 
 **Prasyarat** -
 
-**Acuan** Tugas 4 §1–5
+**Acuan** Tugas 4 §1.1, §2, §4–5
 
 ## Hasil
 
-Laporan Tugas 4 tersedia di akar proyek. M1 disebut selesai pada §5.2, tetapi berkas proposal terpisah tidak diperiksa.
+Revisi menempatkan integritas transaksi sebagai fokus eksperimen. Lihat [keputusan dan perbedaan dokumen](../ANALISIS.md).
 
 ## Kriteria selesai
 
-- [x] Catat batas replikasi, penyesuaian domain transaksi dan pembagian peran.
-- [x] Petakan lima endpoint aplikasi, tiga endpoint pengukuran dan skenario U1–U11.
+- [x] Tetapkan A sebagai plain JSON dan B sebagai JWT transaksi HS256.
+- [x] Petakan dua rute POST, pengujian, demo dan metrik tanpa autentikasi pengguna.
 
 ## Bukti
 
-Tujuh halaman Tugas4_JESON.pdf diperiksa. Geo-tagging dikecualikan. Verifikasi metode paper masih tercatat di kartu 020.
+Tujuh halaman PDF ditinjau. ANALISIS.md memetakan perbedaan §4.1–4.4 dan membedakan usulan teknis dari ketentuan tugas.

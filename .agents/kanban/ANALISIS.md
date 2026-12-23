@@ -1,57 +1,70 @@
-# JESON · Kesiapan prototipe M3
+# JESON · Integritas request transaksi
 
-[Papan Kanban](KANBAN.md) · [Tugas 4](../../Tugas4_JESON.pdf) · [Panduan](../../.agents/README.md)
+[Papan Kanban](KANBAN.md) · [Tugas 4 revisi](../../Tugas4_JESON.pdf) · [Panduan](../README.md)
 
-**Prioritas pertama adalah kartu 004.** Samakan rute, body transaksi dan parameter service sebelum menghubungkan model database dan JWT. Saat pemeriksaan awal, OpenAPI menampilkan tiga path. **Belum ada satu pun dari delapan pasangan metode dan path di §4.1 yang terdaftar sesuai rancangan.** Angka ini mengukur kesesuaian rute saja.
+**Pertanyaan riset.** Jika nominal transaksi diubah setelah pengirim menyusun request, apakah server bisa mendeteksinya? Berapa tambahan latensi dan perubahan throughput ketika request dilindungi JWT HS256?
 
-Analisis mencakup salinan kerja lokal di cabang `main` pada commit dasar `a2bff72`, termasuk perubahan yang belum di-commit. Kartu `in-progress` menandai adanya pekerjaan parsial. Untuk status terkini sesudah perbaikan, lihat papan.
+Gunakan tepat dua kasus. Keduanya menerima transaksi sintetis tanpa registrasi, login, profil, role, access token, Bearer atau endpoint prepare. Pengirim uji tepercaya menandatangani data sebelum request B dikirim. Verifikasi integritas pesan tidak menetapkan identitas pengguna atau hak atas rekening.
 
-## Apa yang sudah bisa dipakai?
+## Kontrak kerja untuk kartu 004
 
-- [Aplikasi FastAPI](../../index.py) sudah bisa diimpor. Router transaksi dan inisialisasi database pada lifespan sudah terpasang. [Konfigurasi Docker](../../docker-compose.yaml) lolos `docker compose config --quiet`. [README](../../README.md) menjelaskan cara menjalankannya.
-- [Koneksi database](../../src/core/database.py) memakai SQLModel dengan SQLite lokal atau MySQL bila `DB_HOST` diatur. Saat `init_db()` dijalankan di SQLite memori, tabel `transaction` terbentuk.
-- [Helper JSON](../../src/Services/JSONService.py) dan [helper JWT](../../src/Services/Cryptograph/JWTService.py) berhasil mengembalikan data awal pada uji encode/decode dan pembuatan/verifikasi token valid dengan secret sementara. Pengujian ini belum membuktikan kepatuhan seluruh aturan verifikasi di §2.1.
-
-## Pemetaan delapan endpoint
-
-| Metode dan path PDF §4.1 | Hasil pemeriksaan awal | Kartu |
+| Aspek | A · Plain JSON | B · JWT transaksi |
 |---|---|---|
-| `POST /auth/register` | Belum ada model pengguna, router registrasi atau integrasi bcrypt | 006, 009 |
-| `POST /auth/login` | Belum ada pemeriksaan kredensial atau penerbitan access token dari login | 007, 010 |
-| `GET /me` | Belum ada pemeriksaan access token pada endpoint profil | 010, 014 |
-| `POST /transactions/prepare` | 404. Belum ada body kanonik, hash transaksi atau token sekitar 60 detik | 004, 011 |
-| `POST /transactions` | 404. Belum ada verifikasi dua token, pembandingan hash, pencatatan jti dan penyimpanan | 004, 006, 012, 013, 015 |
-| `POST /bench/baseline` | Belum ada pemrosesan A tanpa JWT, hash dan database | 016 |
-| `POST /bench/jwt` | Belum ada pemrosesan B dengan satu verifikasi JWT tanpa database | 016 |
-| `POST /bench/jwt-hash` | Belum ada pemrosesan C dengan dua verifikasi JWT dan hash body tanpa database | 016 |
+| Rute | `POST /transaction-without-jwt` | `POST /transaction` |
+| Request | Objek JSON langsung | Usulan objek JSON `{"transaction":"<JWT compact>"}` |
+| Data bisnis | Lima atribut | Lima atribut yang sama di dalam JWT |
+| Pemeriksaan | Skema dan aturan data | Verifikasi HS256 dan klaim, lalu aturan data yang sama |
+| Valid | 200 | 200 sesuai U1 |
+| Nominal diganti dengan nilai positif yang sah | Tetap dapat diterima | 422 bila tanda tangan asli tidak lagi cocok |
+| Penyimpanan fungsional | Kontrol sintetis tanpa transaksi riil | Transaksi dan jti unik disimpan bersama |
+| Pengukuran k6 | Tanpa database | Tanpa database |
 
-## Mengapa transaksi belum berjalan?
+**Usulan data yang sama untuk kedua jalur** (waktu ilustratif, buat ulang sebelum demo)
 
-Pemeriksaan memakai HTTPX dengan ASGI langsung di proses Python, data sintetis, secret sementara dan SQLite memori. OpenAPI memperlihatkan `/` serta dua rute berikut.
+```json
+{
+  "sub": "rekening-001",
+  "jti": "demo-0001",
+  "iat": 1800000000,
+  "exp": 1800000060,
+  "amount": 10000
+}
+```
 
-| Temuan terukur | Penyebab di kode |
+- `sub` menjadi referensi subjek transaksi sintetis, `jti` ID unik per transaksi. Keduanya berupa string tidak kosong.
+- `iat` dan `exp` berupa detik Unix UTC. Usulan masa berlaku 60 detik, dengan `iat < exp`. Gunakan waktu yang masih berlaku dan nilai nominal dalam batas kolom database. `amount` berupa integer rupiah positif.
+- Lima atribut adalah pilihan proyek dari §2.3. [RFC 7519 §4](https://www.rfc-editor.org/rfc/rfc7519.html#section-4) mendefinisikan empat nama klaim terdaftar di atas. Aplikasi menentukan klaim wajib dan memakai `amount` sebagai klaim privat.
+- Gunakan JWT bertanda tangan dalam format JWS compact. [HS256](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.2) memakai HMAC-SHA-256 dengan kunci acak minimal 256 bit dari environment. Payload dapat dibaca. Pembacaan Base64URL saja tidak membuktikan integritas. Secret hanya berada di server dan generator uji tepercaya.
+- Contoh demo dijalankan dengan nilai awal 10.000 dan perubahan menjadi 15.000. Pada B, cek perubahan terhadap tanda tangan yang sudah ada. Data baru yang ditandatangani ulang secara sah merupakan transaksi berbeda. Gunakan contoh segar untuk menghindari salah tafsir akibat replay atau kedaluwarsa.
+
+## Bagian PDF yang perlu diselaraskan sebelum laporan akhir
+
+Arahan terbaru pemilik proyek dan target M3 §5.2 menjadi dasar papan. Bagian berikut perlu dibedakan dari ketentuan eksplisit PDF.
+
+| Referensi | Keputusan kerja dan batasnya |
 |---|---|
-| `POST /transactiontransaction` dengan `{"transaction":"contoh"}` mengembalikan `200 {}` | [Controller](../../src/Controller/TransactionController.py#L7) menggabungkan prefix dan path tanpa pemisah. [Service](../../src/Services/TransactionService.py#L4) langsung mengembalikan objek kosong tanpa verifikasi atau penyimpanan. |
-| `POST /transactiontransaction-without-jwt` menghasilkan 422 saat `sub` dan `jti` diisi string | [Model request](../../src/Requests/TransactionRequest.py#L3) memakai `StringConstraints` sebagai tipe kedua kolom. Saat validasi dilewati dengan input berbentuk objek yang diterima model, pemanggilan service menghasilkan `TypeError` karena jumlah argumennya berbeda. |
+| §1.1, §2.1, §3 vs §2.3 | Asumsi utama adalah lima atribut persis. B memverifikasi payload JWT itu sendiri. Tidak ada body kedua atau klaim `tx_hash`. Pemeriksaan hash SHA-256 terpisah yang tertulis di PDF belum tercakup oleh pilihan ini. Jangan mengklaim uji tersebut lulus. |
+| §4.1, §4.3 U2, §5.1 | Gunakan bentuk tunggal sesuai tabel endpoint dan U2. Deskripsi verifikasi tanda tangan pada baris tanpa JWT bertentangan dengan nama rute. Terapkan verifikasi pada B. |
+| §4.2 dan §5.1 | Alur akun, dua token dan prepare dikeluarkan. Penerbitan B dilakukan lewat skrip lokal. Model akun lama tidak menjadi prasyarat. |
+| §4.3 | U1 valid 200. U2–U8 pada B menghasilkan 422. U2 bukan uji A. U9 membandingkan perubahan amount lintas jalur, U10 mengadaptasi perubahan sub karena recipient tidak tersedia. U11 menolak replay di mode fungsional. Kode 422 untuk replay adalah usulan. |
+| §4.4 vs §5.1 | Hanya A dan B. Singkirkan skenario C dan rute benchmark tambahan. Gunakan dua konfigurasi server untuk memisahkan pengujian fungsional dari pengukuran. |
+| §2.3 dan pustaka [2] | Catat implementasi aktual PyJWT serta perannya dibanding pustaka yang disebut PDF. Rujukan [2] saat ini mengarah ke jwt.io. Tambahkan RFC primer untuk laporan. |
 
-[Model transaksi](../../src/Entities/Transaction.py#L4) masih memakai `name`, `description` dan `ammount`. Permintaan tanpa JWT memakai `amount`, sedangkan [permintaan JWT](../../src/Requests/JWTTransactionRequest.py) hanya memiliki satu string. Tetapkan satu skema pengirim, penerima dan nominal rupiah bulat agar prepare dan submit memproses data yang sama.
+## Kondisi main saat analisis
 
-## Urutan kerja yang disarankan
+Dasar kode `8821472`. PDF lokal yang diperiksa memiliki SHA-256 `F053FFB5324808F0338EC1BC15CD4304DA010484CD0CB2855FBB1313E5F0E7FA`. Dokumen revisi masih merupakan perubahan lokal. Analisis tidak memasukkan kode PR #1 yang ditutup.
 
-| Tahap | Yang dikerjakan | Bukti untuk melanjutkan |
-|---|---|---|
-| M3 · 004–008 | Selaraskan kontrak, tetapkan versi dependensi, lengkapi model dan verifikasi JWT, siapkan pytest | OpenAPI sesuai, basis data uji siap dan fungsi verifikasi dapat diuji terpisah |
-| M3 · 009–013 | Registrasi, login, profil, prepare, penyimpanan sekali pakai dan log | Satu akun sintetis dapat mengirim transaksi. Pemakaian ulang ditolak dan jumlah transaksi tetap satu |
-| M4 · 014–019 | Jalankan U1–U11 dan k6 A/B/C dengan lingkungan tetap | Ada hasil aktual per kasus, bukti pengulangan, median dan overhead |
-| M4–M5 · 020–021 | Periksa metode paper lalu susun laporan dan demo | Klaim perbandingan punya rujukan dan hasil bisa diulang dari salinan bersih |
+| Temuan | Implikasi |
+|---|---|
+| [Router](../../src/Controller/TransactionController.py) dan [service](../../src/Services/TransactionService.py) | OpenAPI lokal hanya menunjukkan `/`, `/transactions/prepare` dan `/transactions`. Dua handler lama masih memakai header autentikasi dan stub 501. Belum ada rute A/B. |
+| [Request](../../src/Requests/TransactionRequest.py) dan [model](../../src/Entities/Transaction.py) | Keduanya masih memakai sender, recipient dan amount. Contoh JSON lama perlu diubah. Penyimpanan jti unik sudah tersedia di [model jti](../../src/Entities/UsedTransactionJTI.py). |
+| [JWTService](../../src/Services/Cryptograph/JWTService.py) | Sudah memakai HS256, pemeriksaan secret dan masa token 60 detik. Klaim token transaksi lama masih menggunakan tx_hash dan token_type. |
+| [Dockerfile](../../Dockerfile) dan [dependensi](../../requirements.txt) | Compose valid dan pip check lokal lulus. Image Python 3.12 belum memenuhi 3.15+. MySQL menjadi basis utama, SQLite alternatif. |
+| [Skrip k6](../../test_transaction.js) | Masih mengarah ke QuickPizza. Belum ada hasil eksperimen lokal, suite pytest di main atau demonstrasi HTML A/B. |
 
-**Yang bisa berjalan paralel.** Saat Syahdan menyelaraskan rute (004), Sirojul dan Mahardika bisa menyiapkan versi dependensi (005). Fadella bisa memeriksa metode paper (020) sejak awal. HTTPS atau pencatatan keterbatasan HTTP lokal (018) bisa disiapkan sebelum pengukuran.
+## Urutan pengerjaan
 
-## Perbedaan dengan rancangan yang perlu dicatat
-
-- **JWT dan dependensi.** [Verifikasi saat ini](../../src/Services/Cryptograph/JWTService.py#L39) memeriksa tanda tangan dan hanya memeriksa `exp` bila tersedia. Header dan daftar klaim wajib belum diperiksa. [Dependensi](../../requirements.txt) belum dikunci versinya. PDF §2.2–2.3 meminta secret minimal 256 bit dari environment dan mengusulkan PyJWT. Nilai secret lokal tidak diperiksa.
-- **Database.** PDF §2.3 menyebut SQLite lewat SQLAlchemy dan alternatif PostgreSQL. Compose menggunakan MySQL. SQLite lokal sudah tersedia sehingga pengujian awal bisa dilakukan tanpa migrasi database tim. Dokumentasikan pilihan akhir di laporan.
-- **Pengukuran.** [Skrip k6](../../test_transaction.js#L10) mengarah ke QuickPizza. Belum ada hasil performa JESON. Angka 44,8 ms merupakan kutipan dalam PDF, belum dikonfirmasi dari metode paper. Geo-tagging berada di luar cakupan replikasi.
-- **Reproduksi.** Saat pemeriksaan, PDF, model, request, service transaksi dan konfigurasi database lokal belum dilacak Git. [Aturan Git](../../.gitignore) mengabaikan semua berkas JSON. Pastikan berkas yang diperlukan tim tersedia saat dibagikan.
-
-**Batas pemeriksaan.** Belum menjalankan build Docker, server MySQL, HTTPS, suite U1–U11 atau beban k6. Rute API, pembuatan tabel, helper dan konfigurasi Compose diperiksa secara terpisah. Tidak ada perubahan kode aplikasi atau data proyek.
+1. **004–008** · Selaraskan kontrak dan Docker, model, verifikasi, lalu fixture terisolasi. Kartu 004–007 dibuka kembali karena persyaratannya berubah.
+2. **009–013** · Implementasikan A dan B, demonstrasikan dengan Swagger dan HTML, lalu selesaikan persistensi dan pencatatan penolakan.
+3. **014–019** · Jalankan kasus fungsional sebelum menarik kesimpulan. Untuk k6, isolasi waktu pembuatan token, samakan lingkungan, laporkan RPS, latensi rata-rata, p95, p99, persentase error dan median pengulangan. Overhead latensi = (B − A) / A × 100%. Angka tersebut mencakup perbedaan representasi dan pemrosesan request.
+4. **020–021** · Verifikasi metode paper dapat dimulai sejak awal. Lengkapi laporan dan demo dengan bukti aktual. Angka 44,8 ms hanya menjadi konteks setelah metode pengukurannya terkonfirmasi.

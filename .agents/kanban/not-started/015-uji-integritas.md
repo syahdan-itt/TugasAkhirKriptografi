@@ -1,25 +1,25 @@
-# 015 · Otomatiskan U9–U11 dan kontrol transaksi valid
+# 015 · Bandingkan perubahan data dan uji replay U9–U11
 
 **Tahap** M4 · **PIC** Mahardika
 
-**Prasyarat** 012, 013
+**Prasyarat** 009, 012, 013
 
-**Acuan** Tugas 4 §4.3
+**Acuan** Tugas 4 §4.3 dengan penyesuaian §2.3
 
 ## Titik awal
 
-Belum ada pengujian integritas body dan pemakaian ulang token transaksi.
+U9 dan U10 versi lama memakai body terpisah. Catat adaptasi sebelum melaporkan hasil.
 
 ## Kriteria selesai
 
-- [ ] Sertakan kontrol transaksi valid yang berhasil disimpan tepat sekali.
-- [ ] U9 untuk nominal berbeda dan U10 untuk pengirim atau penerima berbeda harus ditolak karena hash tidak cocok. Periksa keduanya tanpa ada penambahan transaksi.
-- [ ] U11 mengharapkan pemakaian pertama sukses dan kedua ditolak. Periksa jumlah baris dan log penolakan.
+- [ ] U9 membandingkan perubahan amount yang tetap valid secara skema pada A dan B. Kaitkan hasil B dengan U5 tanpa menghitungnya dua kali sebagai bukti independen.
+- [ ] U10 membandingkan perubahan sub pada A dan B. Tandai uji recipient asli tidak berlaku dalam kontrak lima atribut. Gunakan data yang belum pernah dikirim.
+- [ ] A menerima perubahan valid (200), B menolak perubahan tanpa MAC sah (422). U11 mengirim dua kali token valid yang sama. Hanya yang pertama berhasil, kedua ditolak (usulan 422).
 
 ## Cara memeriksa
 
-Jalankan pytest dua kali dengan kondisi awal bersih. Catat status aktual dan alasan. PDF tidak menentukan kode HTTP khusus untuk U9–U11.
+Verifikasi log alasan, satu transaksi dan satu jti untuk U11 serta nol penulisan B untuk U9–U10. Catat ekspektasi dan hasil aktual terpisah.
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+Isi saat selesai dengan berkas, perintah dan hasil aktual.

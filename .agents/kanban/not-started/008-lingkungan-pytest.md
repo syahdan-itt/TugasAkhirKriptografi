@@ -1,24 +1,24 @@
-# 008 · Siapkan data sintetis dan pengujian API terisolasi
+# 008 · Siapkan fixture A/B dan data sintetis
 
 **Tahap** M3 · **PIC** Mahardika
 
-**Prasyarat** 005
+**Prasyarat** 004, 005
 
-**Acuan** Tugas 4 §2.2–2.3, §4.3
+**Acuan** Tugas 4 §2.2–2.3, §5.1
 
 ## Titik awal
 
-Belum ada direktori pengujian Python. `test_transaction.js` adalah contoh k6 dan tidak menjalankan pytest.
+Belum ada suite pytest di main.
 
 ## Kriteria selesai
 
-- [ ] Buat fixture pytest dengan httpx atau TestClient, secret uji sementara dan SQLite terisolasi. Gunakan akun serta nominal sintetis.
-- [ ] Sediakan cara membuat ulang kondisi awal untuk tiap uji dan perintah menjalankan suite dari akar repo.
+- [ ] Gunakan pytest dan klien FastAPI dengan secret sementara dan database terisolasi. Pastikan startup tidak mengakses data tim.
+- [ ] Sediakan pembuat transaksi sintetis yang dapat diulang dengan waktu terkontrol. Gunakan data logis setara untuk A dan B serta jti baru untuk tiap transaksi independen.
 
 ## Cara memeriksa
 
-Jalankan `python -m pytest` dua kali. Pastikan uji dasar lulus tanpa memakai kredensial lokal, mengubah `app.sqlite`, atau menulis ke MySQL tim.
+Jalankan python -m pytest dua kali. Pastikan tidak ada ketergantungan pada .env tim, akun atau database produksi.
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+Isi saat selesai dengan berkas, perintah dan hasil aktual.
