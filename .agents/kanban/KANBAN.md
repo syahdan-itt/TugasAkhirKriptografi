@@ -4,7 +4,7 @@
 
 **A** `POST /transaction-without-jwt` menerima plain JSON. **B** `POST /transaction` memverifikasi JWT HS256 (RFC 7519). Keduanya tanpa autentikasi pengguna.
 
-**21 kartu** · 8 not-started · 0 in-progress · 13 done
+**21 kartu** · 7 not-started · 0 in-progress · 14 done
 
 **Berikutnya** [011 · Demonstrasikan perbedaan A/B di Swagger dan HTML statis](not-started/011-demo-openapi-html.md)
 
@@ -26,7 +26,7 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [012 · Simpan transaksi valid dan cegah pemakaian ulang jti](done/012-simpan-transaksi.md) | done | M3 | Sirojul dan Syahdan | 006, 010 |
 | [013 · Catat penolakan pada kedua jalur](done/013-log-penolakan.md) | done | M3 | Syahdan | 009, 010, 012 |
 | [014 · Otomatiskan U1–U8 untuk POST /transaction](done/014-uji-jwt.md) | done | M4 | Mahardika | 010, 013 |
-| [015 · Bandingkan perubahan data dan uji replay U9–U11](not-started/015-uji-integritas.md) | not-started | M4 | Mahardika | 009, 012, 013 |
+| [015 · Bandingkan perubahan data dan uji replay U9–U11](done/015-uji-integritas.md) | done | M4 | Mahardika | 009, 012, 013 |
 | [016 · Pisahkan pengukuran A/B dari penyimpanan](not-started/016-mode-pengukuran.md) | not-started | M4 | Syahdan dan Mahardika | 009, 010, 012 |
 | [017 · Ukur A dan B dengan k6 lokal](not-started/017-skrip-k6.md) | not-started | M4 | Mahardika | 016 |
 | [018 · Dokumentasikan lingkungan dan protokol eksperimen](not-started/018-protokol-uji.md) | not-started | M4 | Sirojul dan Mahardika | 005 |
