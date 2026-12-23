@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
+from src.core.rejection_log import log_rejection
 from src.Services.TransactionService import (
     SCHEMA_INVALID,
     TOKEN_MISSING,
@@ -33,7 +34,12 @@ def _category(request: Request, exc: RequestValidationError) -> str:
 
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(TransactionRejected)
-    async def handle_rejected(_: Request, exc: TransactionRejected) -> JSONResponse:
+    async def handle_rejected(
+        request: Request, exc: TransactionRejected
+    ) -> JSONResponse:
+        log_rejection(
+            request.url.path, status.HTTP_422_UNPROCESSABLE_CONTENT, exc.category
+        )
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={"category": exc.category, "detail": exc.detail},
@@ -41,7 +47,9 @@ def register_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(RequestValidationError)
     async def handle_validation(request: Request, exc: RequestValidationError) -> JSONResponse:
+        category = _category(request, exc)
+        log_rejection(request.url.path, status.HTTP_422_UNPROCESSABLE_CONTENT, category)
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-            content={"category": _category(request, exc), "detail": _sanitized_errors(exc)},
+            content={"category": category, "detail": _sanitized_errors(exc)},
         )
