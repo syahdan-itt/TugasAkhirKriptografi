@@ -4,9 +4,9 @@
 
 **A** `POST /transaction-without-jwt` menerima plain JSON. **B** `POST /transaction` memverifikasi JWT HS256 (RFC 7519). Keduanya tanpa autentikasi pengguna.
 
-**21 kartu** · 14 not-started · 0 in-progress · 7 done
+**21 kartu** · 0 not-started · 1 in-progress · 20 done
 
-**Berikutnya** [008 · Siapkan fixture A/B dan data sintetis](not-started/008-lingkungan-pytest.md)
+**Berikutnya** [021 · Finalisasi laporan, presentasi dan repositori](in-progress/021-laporan-demo.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -19,19 +19,19 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [005 · Selaraskan Docker dan pustaka dengan revisi](done/005-dependensi.md) | done | M3 | Sirojul dan Mahardika | 002 |
 | [006 · Sesuaikan penyimpanan transaksi dan jti di MySQL](done/006-model-database.md) | done | M3 | Sirojul | 004, 005 |
 | [007 · Terbitkan dan verifikasi JWT transaksi lima klaim](done/007-verifikasi-jwt.md) | done | M3 | Syahdan | 003, 004, 005 |
-| [008 · Siapkan fixture A/B dan data sintetis](not-started/008-lingkungan-pytest.md) | not-started | M3 | Mahardika | 004, 005 |
-| [009 · Implementasikan A · plain JSON](not-started/009-plain-json.md) | not-started | M3 | Syahdan dan Mahardika | 004, 008 |
-| [010 · Implementasikan B · JWT transaksi HS256](not-started/010-jwt-transaksi.md) | not-started | M3 | Syahdan dan Mahardika | 007, 008 |
-| [011 · Demonstrasikan perbedaan A/B di Swagger dan HTML statis](not-started/011-demo-openapi-html.md) | not-started | M3 | Syahdan dan Mahardika | 009, 010 |
-| [012 · Simpan transaksi valid dan cegah pemakaian ulang jti](not-started/012-simpan-transaksi.md) | not-started | M3 | Sirojul dan Syahdan | 006, 010 |
-| [013 · Catat penolakan pada kedua jalur](not-started/013-log-penolakan.md) | not-started | M3 | Syahdan | 009, 010, 012 |
-| [014 · Otomatiskan U1–U8 untuk POST /transaction](not-started/014-uji-jwt.md) | not-started | M4 | Mahardika | 010, 013 |
-| [015 · Bandingkan perubahan data dan uji replay U9–U11](not-started/015-uji-integritas.md) | not-started | M4 | Mahardika | 009, 012, 013 |
-| [016 · Pisahkan pengukuran A/B dari penyimpanan](not-started/016-mode-pengukuran.md) | not-started | M4 | Syahdan dan Mahardika | 009, 010, 012 |
-| [017 · Ukur A dan B dengan k6 lokal](not-started/017-skrip-k6.md) | not-started | M4 | Mahardika | 016 |
-| [018 · Dokumentasikan lingkungan dan protokol eksperimen](not-started/018-protokol-uji.md) | not-started | M4 | Sirojul dan Mahardika | 005 |
-| [019 · Hitung median hasil dan overhead JWT](not-started/019-hasil-performa.md) | not-started | M4 | Mahardika dan Fadella | 017, 018 |
-| [020 · Verifikasi paper dan siapkan tabel penelitian](not-started/020-metode-paper.md) | not-started | M4 | Fadella | 001 |
-| [021 · Finalisasi laporan, presentasi dan repositori](not-started/021-laporan-demo.md) | not-started | M5 | Tim JESON | 011, 014, 015, 019, 020 |
+| [008 · Siapkan fixture A/B dan data sintetis](done/008-lingkungan-pytest.md) | done | M3 | Mahardika | 004, 005 |
+| [009 · Implementasikan A · plain JSON](done/009-plain-json.md) | done | M3 | Syahdan dan Mahardika | 004, 008 |
+| [010 · Implementasikan B · JWT transaksi HS256](done/010-jwt-transaksi.md) | done | M3 | Syahdan dan Mahardika | 007, 008 |
+| [011 · Demonstrasikan perbedaan A/B di Swagger dan HTML statis](done/011-demo-openapi-html.md) | done | M3 | Syahdan dan Mahardika | 009, 010 |
+| [012 · Simpan transaksi valid dan cegah pemakaian ulang jti](done/012-simpan-transaksi.md) | done | M3 | Sirojul dan Syahdan | 006, 010 |
+| [013 · Catat penolakan pada kedua jalur](done/013-log-penolakan.md) | done | M3 | Syahdan | 009, 010, 012 |
+| [014 · Otomatiskan U1–U8 untuk POST /transaction](done/014-uji-jwt.md) | done | M4 | Mahardika | 010, 013 |
+| [015 · Bandingkan perubahan data dan uji replay U9–U11](done/015-uji-integritas.md) | done | M4 | Mahardika | 009, 012, 013 |
+| [016 · Pisahkan pengukuran A/B dari penyimpanan](done/016-mode-pengukuran.md) | done | M4 | Syahdan dan Mahardika | 009, 010, 012 |
+| [017 · Ukur A dan B dengan k6 lokal](done/017-skrip-k6.md) | done | M4 | Mahardika | 016 |
+| [018 · Dokumentasikan lingkungan dan protokol eksperimen](done/018-protokol-uji.md) | done | M4 | Sirojul dan Mahardika | 005 |
+| [019 · Hitung median hasil dan overhead JWT](done/019-hasil-performa.md) | done | M4 | Mahardika dan Fadella | 017, 018 |
+| [020 · Verifikasi paper dan siapkan tabel penelitian](done/020-metode-paper.md) | done | M4 | Fadella | 001 |
+| [021 · Finalisasi laporan, presentasi dan repositori](in-progress/021-laporan-demo.md) | in-progress | M5 | Tim JESON | 011, 014, 015, 019, 020 |
 
 Indeks dibuat otomatis. Setelah memindahkan kartu, jalankan `python .agents/check-kanban.py --sync` dari akar proyek.

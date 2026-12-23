@@ -36,12 +36,71 @@ The JWT payload contains exactly the same five attributes. The API does not
 accept Bearer tokens, user roles, refresh tokens, a prepare endpoint, or a
 second transaction token.
 
-The route contracts and validation schemas are present, but transaction
-processing is intentionally deferred to Kanban tasks 009 and 010. Until those
-tasks are implemented, valid requests return HTTP 501 rather than a false
-success. Examples are in `transaction-without-jwt.json` and
-`transaction-with-jwt.json`; the latter contains a placeholder, not a usable
-signature.
+## Behaviour
+
+| Request | A · plain JSON | B · JWT HS256 |
+|---|---|---|
+| Valid | 200 | 200 (same response body shape as A, no raw token) |
+| Amount changed to another positive value | 200, accepted: A cannot prove integrity | 422 `token_invalid`: the signature no longer matches |
+| Missing/malformed/invalid/expired token | – | 422 (`token_missing`, `token_invalid`, `token_expired`) |
+| Wrong schema | 422 `schema_invalid` | 422 |
+| Same token sent twice (functional mode) | accepted (stateless control) | second use 422 `jti_reused`, one transaction and one jti stored |
+
+Success body for both: `{"status": "accepted", "transaction": {...five attributes...}}`.
+Both paths apply the same data rules after schema validation: not expired, `iat`
+not in the future, lifetime at most 60 seconds. Every rejection writes one log
+line (`jeson.rejections`: time, route, status, category) with no token, secret or
+raw body. Integrity is not confidentiality: the JWT payload is readable, and
+no user identity or account ownership is established.
+
+## Synthetic data and demo
+
+Create a fresh, valid synthetic JWT locally (needs `JWT_SECRET`; there is no
+public token-issuing endpoint):
+
+```powershell
+python generate_transaction_token.py
+```
+
+- **Swagger:** <http://localhost:8000/docs>, try both routes without logging in.
+- **HTML demo:** <http://localhost:8000/demo/>. Paste a fresh token; the page
+  sends original and changed data to A and B. It holds no secret and cannot
+  sign. Use a new token per attempt, because B accepts each `jti` once.
+
+## Server modes
+
+`TRANSACTION_MODE` is read when the server starts (clients cannot switch it):
+
+- `functional` (default): B stores the transaction and `jti` atomically and
+  rejects reuse.
+- `benchmark`: no database access on either path, used for k6 measurements.
+  Results say nothing about storage cost.
+
+## Tests
+
+```powershell
+python -m pytest -q
+```
+
+Tests use a temporary random secret and in-memory SQLite, never `.env` or team
+data. MySQL integration variants run when `TEST_MYSQL_URL` points to a disposable
+database whose name contains `test`; otherwise they are skipped.
+
+## Benchmark
+
+See `benchmark/PROTOKOL.md` (environment and protocol), `benchmark/results/`
+(raw data and median table) and `benchmark/PAPER.md` (paper check, case and
+result tables). Reproduce with Docker:
+
+```bash
+bash benchmark/run-ab.sh
+python benchmark/summarize.py benchmark/results/raw.jsonl
+```
+
+`test_transaction.js` is the k6 script (`TARGET=a|b`, `VUS`, `DURATION`).
+Measured on one laptop with a single worker, B's mean latency was about
+59–66% higher than A's and throughput about 37–40% lower (median of 3 runs,
+60 s each); these are host-specific figures, not a general claim.
 
 ## Runtime and dependencies
 

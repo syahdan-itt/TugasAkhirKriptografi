@@ -18,6 +18,10 @@ class TokenValidationError(ValueError):
     pass
 
 
+class TokenExpiredError(TokenValidationError):
+    pass
+
+
 def _secret() -> str:
     secret = os.getenv("JWT_SECRET")
     if secret is None or len(secret.encode("utf-8")) < 32:
@@ -72,6 +76,8 @@ def verify_transaction_token(token: str) -> TransactionRequest:
                 "verify_exp": True,
             },
         )
+    except jwt.ExpiredSignatureError as exc:
+        raise TokenExpiredError("Token is expired.") from exc
     except jwt.InvalidTokenError as exc:
         raise TokenValidationError("Token is invalid or expired.") from exc
 
