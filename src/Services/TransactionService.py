@@ -1,0 +1,55 @@
+"""Business rules shared by A (plain JSON) and B (JWT) transaction requests."""
+from datetime import datetime, timezone
+
+from src.Requests.TransactionRequest import TransactionRequest
+from src.Responses.TransactionResponse import TransactionAccepted
+
+MAX_LIFETIME_SECONDS = 60
+
+SCHEMA_INVALID = "schema_invalid"
+TOKEN_MISSING = "token_missing"
+TOKEN_INVALID = "token_invalid"
+TOKEN_EXPIRED = "token_expired"
+TRANSACTION_EXPIRED = "transaction_expired"
+JTI_REUSED = "jti_reused"
+
+
+class TransactionRejected(Exception):
+    """A request refused by validation; mapped to HTTP 422 by the API layer."""
+
+    def __init__(self, category: str, detail: str) -> None:
+        super().__init__(detail)
+        self.category = category
+        self.detail = detail
+
+
+def enforce_transaction_rules(
+    transaction: TransactionRequest, *, now: datetime | None = None
+) -> None:
+    """Data rules applied identically on both paths, after schema validation."""
+    current = int((now or datetime.now(timezone.utc)).timestamp())
+    if transaction.exp <= current:
+        raise TransactionRejected(TRANSACTION_EXPIRED, "Transaction has expired.")
+    if transaction.iat > current:
+        raise TransactionRejected(
+            SCHEMA_INVALID, "Transaction iat must not be in the future."
+        )
+    if transaction.exp - transaction.iat > MAX_LIFETIME_SECONDS:
+        raise TransactionRejected(
+            SCHEMA_INVALID,
+            f"Transaction lifetime must not exceed {MAX_LIFETIME_SECONDS} seconds.",
+        )
+
+
+def accepted(transaction: TransactionRequest) -> TransactionAccepted:
+    return TransactionAccepted(transaction=transaction)
+
+
+def process_plain_transaction(transaction: TransactionRequest) -> TransactionAccepted:
+    """A: the already schema-validated JSON is accepted as-is.
+
+    No token or cryptographic check happens here, so the server cannot tell
+    whether the amount was altered after the sender composed the request.
+    """
+    enforce_transaction_rules(transaction)
+    return accepted(transaction)

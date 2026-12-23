@@ -1,21 +1,33 @@
+from collections.abc import Iterator
+
+from sqlmodel import Session
 from fastapi import APIRouter, HTTPException, status
+
+from src.core import database
 
 from src.Requests.JWTTransactionRequest import JWTTransactionRequest
 from src.Requests.TransactionRequest import TransactionRequest
+from src.Responses.TransactionResponse import TransactionAccepted
+from src.Services.TransactionService import process_plain_transaction
 
 router = APIRouter(tags=["Transaction integrity"])
 
 
+def get_transaction_session() -> Iterator[Session]:
+    """Per-request database session; tests override this dependency."""
+    yield from database.get_session()
+
+
 @router.post(
     "/transaction-without-jwt",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
-    description="A · Plain JSON transaction request without JWT.",
+    response_model=TransactionAccepted,
+    description=(
+        "A · Plain JSON request without JWT. Schema and data rules are the same "
+        "as B, but nothing proves the data was unchanged after it was composed."
+    ),
 )
-async def transaction_without_jwt(request: TransactionRequest) -> None:
-    raise HTTPException(
-        status_code=status.HTTP_501_NOT_IMPLEMENTED,
-        detail="Plain JSON transaction processing is scheduled in task 009.",
-    )
+async def transaction_without_jwt(request: TransactionRequest) -> TransactionAccepted:
+    return process_plain_transaction(request)
 
 
 @router.post(

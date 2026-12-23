@@ -87,12 +87,11 @@ def test_request_examples_are_valid_json_for_their_contracts() -> None:
 
 def test_contract_routes_do_not_return_false_success() -> None:
     client = TestClient(app)
-    plain_response = client.post("/transaction-without-jwt", json=SAMPLE)
     jwt_response = client.post(
         "/transaction", json={"transaction": "<JWT compact>"}
     )
 
-    assert plain_response.status_code == 501
+    # Path A is implemented (task 009, see test_plain_json.py); B follows in 010.
     assert jwt_response.status_code == 501
     assert client.post(
         "/transaction-without-jwt", json={**SAMPLE, "amount": 10.5}

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from src.Controller.TransactionController import router as transaction_router
 from src.core.database import init_db
+from src.core.errors import register_exception_handlers
 from src.Services.Cryptograph.JWTService import validate_jwt_configuration
 
 
@@ -16,6 +17,7 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 
+register_exception_handlers(app)
 app.include_router(transaction_router)
 
 @app.get("/")
