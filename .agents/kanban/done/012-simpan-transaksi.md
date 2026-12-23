@@ -31,3 +31,8 @@ membuktikan rollback tanpa data parsial.
 
 Validasi: `python -m pytest -q` dijalankan dua kali — **11 passed** pada setiap
 eksekusi. `app.sqlite` tidak dibuat dan tidak ada akses ke database tim.
+
+**Blocker publikasi:** push branch ditolak GitHub dengan HTTP 403, sehingga
+Draft PR belum dapat dibuat. Owner perlu memberi akses tulis kepada akun Git
+yang digunakan atau mendorong branch ini dari akun yang berwenang; setelah
+branch tersedia di origin, buat Draft PR menuju `main`.
