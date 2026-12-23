@@ -53,6 +53,16 @@ library; RFC 7519 and RFC 7518 define the JWT and HS256 standards used here.
 `bcrypt` is not used and was removed because password hashing and user
 accounts are outside this project's scope.
 
+For a demo or test, `generate_transaction_token.py` creates a synthetic
+transaction token locally using a fresh UUID `jti`, the current UTC time, and
+an amount of 10,000 rupiah. It reads `JWT_SECRET` from the environment or
+`.env`, prints only the compact token, and does not add a token-issuing API
+route:
+
+```powershell
+.\venv\Scripts\python.exe generate_transaction_token.py
+```
+
 Without `DB_HOST`, the local application uses SQLite (`app.sqlite`), and the
 request dependency creates a fresh SQLModel session for each request. Docker
 Compose configures MySQL using the `MYSQL_*` variables in `.env`; persistence
