@@ -43,16 +43,32 @@ success. Examples are in `transaction-without-jwt.json` and
 `transaction-with-jwt.json`; the latter contains a placeholder, not a usable
 signature.
 
+## Runtime and dependencies
+
+The project targets Python 3.15 or newer. The Docker image uses Python 3.15;
+the pinned dependencies are installed from `requirements.txt`. PyJWT handles
+the compact JWT and HS256 implementation, and `cryptography` remains available
+as a project dependency. The PDF's jwt.io reference is a website, not a Python
+library; RFC 7519 and RFC 7518 define the JWT and HS256 standards used here.
+`bcrypt` is not used and was removed because password hashing and user
+accounts are outside this project's scope.
+
+Without `DB_HOST`, the local application uses SQLite (`app.sqlite`). Docker
+Compose configures MySQL using the `MYSQL_*` variables in `.env`.
+
 ## Running with Docker
 
-Copy the environment template and replace every placeholder. Generate a
-random JWT secret of at least 256 bits with:
+Copy the environment template and replace its placeholders. Generate a
+random JWT secret of at least 256 bits, then put it in the local, ignored
+`.env` file as `JWT_SECRET`:
 
 ```powershell
+Copy-Item .env.example .env
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Build and run:
+Do not commit `.env` or include its values in logs or test output. Build and
+run:
 
 ```powershell
 docker compose up --build
@@ -60,5 +76,4 @@ docker compose up --build
 
 The API is available at <http://localhost:8000>; Swagger UI is at
 <http://localhost:8000/docs>. Docker Compose uses MySQL. SQLite is available
-for isolated tests. Never commit `.env` or include its values in logs or test
-output.
+for isolated local runs and tests.

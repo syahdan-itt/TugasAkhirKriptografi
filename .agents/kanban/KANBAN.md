@@ -4,9 +4,9 @@
 
 **A** `POST /transaction-without-jwt` menerima plain JSON. **B** `POST /transaction` memverifikasi JWT HS256 (RFC 7519). Keduanya tanpa autentikasi pengguna.
 
-**21 kartu** · 14 not-started · 3 in-progress · 4 done
+**21 kartu** · 14 not-started · 2 in-progress · 5 done
 
-**Berikutnya** [005 · Selaraskan Docker dan pustaka dengan revisi](in-progress/005-dependensi.md)
+**Berikutnya** [006 · Sesuaikan penyimpanan transaksi dan jti di MySQL](in-progress/006-model-database.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -16,7 +16,7 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [002 · Siapkan kerangka FastAPI dan konfigurasi Docker](done/002-kerangka-api.md) | done | M3 | Sirojul | 001 |
 | [003 · Periksa helper Base64URL dan HS256 yang tersedia](done/003-utilitas-encoding.md) | done | M3 | Syahdan | 001 |
 | [004 · Tetapkan kontrak lima atribut untuk A dan B](done/004-kontrak-transaksi.md) | done | M3 | Syahdan dan Mahardika | 002 |
-| [005 · Selaraskan Docker dan pustaka dengan revisi](in-progress/005-dependensi.md) | in-progress | M3 | Sirojul dan Mahardika | 002 |
+| [005 · Selaraskan Docker dan pustaka dengan revisi](done/005-dependensi.md) | done | M3 | Sirojul dan Mahardika | 002 |
 | [006 · Sesuaikan penyimpanan transaksi dan jti di MySQL](in-progress/006-model-database.md) | in-progress | M3 | Sirojul | 004, 005 |
 | [007 · Terbitkan dan verifikasi JWT transaksi lima klaim](in-progress/007-verifikasi-jwt.md) | in-progress | M3 | Syahdan | 003, 004, 005 |
 | [008 · Siapkan fixture A/B dan data sintetis](not-started/008-lingkungan-pytest.md) | not-started | M3 | Mahardika | 004, 005 |
