@@ -1,85 +1,64 @@
-# Transaction API
+# JESON Transaction Integrity API
 
-## Menjalankan secara lokal
+The prototype compares two transaction-request paths without user accounts or
+authentication:
 
-Gunakan Python 3.12 (minimum 3.11), buat virtual environment, lalu instal
-dependensi yang versinya dikunci di `requirements.txt`:
+- **A · Plain JSON:** `POST /transaction-without-jwt`
+- **B · JWT HS256:** `POST /transaction`
 
-```powershell
-py -3.12 -m venv venv
-.\venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+Both use the same five transaction attributes:
+
+```json
+{
+  "sub": "rekening-001",
+  "jti": "demo-0001",
+  "iat": 1800000000,
+  "exp": 1800000060,
+  "amount": 10000
+}
 ```
 
-Isi `JWT_SECRET` di `.env` dengan secret acak minimal 32 byte. Buat nilai
-hexadecimal acak menggunakan:
+`sub` and `jti` are non-empty strings. `iat` and `exp` are integer Unix
+timestamps in UTC seconds, with `iat < exp`. `amount` is a positive integer
+rupiah value within the signed MySQL `INTEGER` range. The timestamp values
+above illustrate the shape; generate fresh values for a live request.
+
+Path A sends the object directly as JSON. Path B sends a signed compact JWT in
+a JSON wrapper:
+
+```json
+{
+  "transaction": "<JWT compact>"
+}
+```
+
+The JWT payload contains exactly the same five attributes. The API does not
+accept Bearer tokens, user roles, refresh tokens, a prepare endpoint, or a
+second transaction token.
+
+The route contracts and validation schemas are present, but transaction
+processing is intentionally deferred to Kanban tasks 009 and 010. Until those
+tasks are implemented, valid requests return HTTP 501 rather than a false
+success. Examples are in `transaction-without-jwt.json` and
+`transaction-with-jwt.json`; the latter contains a placeholder, not a usable
+signature.
+
+## Running with Docker
+
+Copy the environment template and replace every placeholder. Generate a
+random JWT secret of at least 256 bits with:
 
 ```powershell
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Jalankan API dengan `uvicorn index:app --reload`. Jika `DB_HOST` tidak diatur,
-aplikasi memakai SQLite lokal (`app.sqlite`). Gunakan `python -m pip check`
-untuk memeriksa dependensi.
-
-Versi yang tercatat saat validasi: Python 3.15.3 di host dan k6 v2.4.0
-(Windows AMD64). Docker image Python 3.12 berhasil dibangun dari `Dockerfile`.
-
-## Menjalankan dengan Docker
-
-Pastikan Docker Desktop sudah berjalan. Buat file `.env` dari template:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Ganti nilai `JWT_SECRET` dan password MySQL di `.env`. Secret JWT dapat dibuat
-dengan perintah:
-
-```powershell
-python -c "import secrets; print(secrets.token_hex(32))"
-```
-
-Kemudian build dan jalankan aplikasi:
+Build and run:
 
 ```powershell
 docker compose up --build
 ```
 
-API tersedia di <http://localhost:8000> dan dokumentasi interaktif di
-<http://localhost:8000/docs>. Hentikan container dengan `Ctrl+C`; untuk
-menghapus container, jalankan `docker compose down`. Data MySQL tetap tersimpan
-di volume Docker `mysql_data`; untuk menghapusnya juga, gunakan
-`docker compose down --volumes`.
-
-Jangan commit file `.env`; file tersebut berisi secret lokal. Ganti semua nilai
-contoh sebelum menggunakan konfigurasi ini di lingkungan selain lokal.
-
-Docker menjalankan Python 3.12 dan memakai MySQL melalui Compose. Pengujian
-lokal dapat memakai SQLite sesuai rancangan Tugas 4; kedua mode database
-menggunakan model SQLModel yang sama.
-
-## Kontrak transaksi saat ini
-
-Kedua endpoint menerima body yang sama:
-
-```json
-{
-  "sender": "rekening-001",
-  "recipient": "rekening-002",
-  "amount": 10000
-}
-```
-
-`amount` wajib berupa integer rupiah positif (bukan angka desimal atau string).
-Klien mengirim access token pada header
-`Authorization: Bearer <access-token>`. Pada `POST /transactions`, token
-transaksi dikirim terpisah melalui `X-Transaction-Token`. Endpoint
-`POST /transactions/prepare` dan `POST /transactions` sudah tercantum di
-OpenAPI, tetapi sementara mengembalikan HTTP 501 sampai implementasi prepare
-dan penyimpanan transaksi dikerjakan pada kartu berikutnya. Belum ada respons
-sukses kosong.
-
-Contoh body yang dapat dipakai untuk dokumentasi API tersedia di
-`transaction-with-jwt.json` dan `transaction-without-jwt.json`.
+The API is available at <http://localhost:8000>; Swagger UI is at
+<http://localhost:8000/docs>. Docker Compose uses MySQL. SQLite is available
+for isolated tests. Never commit `.env` or include its values in logs or test
+output.
