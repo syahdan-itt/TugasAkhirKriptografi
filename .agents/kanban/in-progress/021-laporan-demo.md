@@ -14,7 +14,7 @@ Target akhir adalah demonstrasi integritas transaksi dan evaluasi overhead.
 
 - [x] Perbarui README dan laporan dengan kedua kontrak, cara membuat data sintetis, perintah Docker, pytest, demo dan k6.
 - [x] Sajikan hasil pada data asli dan data berubah, penolakan replay, biaya verifikasi serta keterbatasan. Bedakan integritas dari kerahasiaan dan identitas pengguna.
-- [x] Cocokkan tabel, slide dan bukti eksperimen. Pastikan tidak ada langkah login, alur lama atau secret dalam materi distribusi.
+- [ ] Cocokkan tabel, slide dan bukti eksperimen. Pastikan tidak ada langkah login, alur lama atau secret dalam materi distribusi.
 
 ## Cara memeriksa
 
