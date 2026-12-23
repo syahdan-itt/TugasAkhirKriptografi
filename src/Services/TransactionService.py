@@ -1,6 +1,10 @@
 """Business rules shared by A (plain JSON) and B (JWT) transaction requests."""
 from datetime import datetime, timezone
 
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlmodel import Session
+
+from src.Entities import Transaction, UsedTransactionJTI
 from src.Requests.TransactionRequest import TransactionRequest
 from src.Services.Cryptograph.JWTService import (
     TokenExpiredError,
@@ -76,5 +80,27 @@ def verify_jwt_transaction(token: str) -> TransactionRequest:
     return transaction
 
 
-def process_jwt_transaction(token: str) -> TransactionAccepted:
-    return accepted(verify_jwt_transaction(token))
+def process_jwt_transaction(token: str, session: Session) -> TransactionAccepted:
+    transaction = verify_jwt_transaction(token)
+    store_transaction(session, transaction)
+    return accepted(transaction)
+
+
+def store_transaction(session: Session, transaction: TransactionRequest) -> None:
+    """B, step 2 (functional mode only): persist the transaction and its jti.
+
+    Both rows are written in one database transaction. The primary key on
+    ``used_transaction_jti.jti`` (and the unique index on ``transaction.jti``)
+    makes concurrent reuse fail in the database itself, not in a racy
+    read-then-write check.
+    """
+    session.add(Transaction(**transaction.model_dump()))
+    session.add(UsedTransactionJTI(jti=transaction.jti))
+    try:
+        session.commit()
+    except IntegrityError as exc:
+        session.rollback()
+        raise TransactionRejected(JTI_REUSED, "Transaction jti was already used.") from exc
+    except SQLAlchemyError:
+        session.rollback()
+        raise

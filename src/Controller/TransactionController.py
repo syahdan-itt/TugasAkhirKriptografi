@@ -1,7 +1,7 @@
 from collections.abc import Iterator
 
 from sqlmodel import Session
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from src.core import database
 
@@ -29,7 +29,7 @@ def get_transaction_session() -> Iterator[Session]:
         "as B, but nothing proves the data was unchanged after it was composed."
     ),
 )
-async def transaction_without_jwt(request: TransactionRequest) -> TransactionAccepted:
+def transaction_without_jwt(request: TransactionRequest) -> TransactionAccepted:
     return process_plain_transaction(request)
 
 
@@ -41,5 +41,8 @@ async def transaction_without_jwt(request: TransactionRequest) -> TransactionAcc
         "The signature and claims are verified before any transaction data is used."
     ),
 )
-async def transaction_with_jwt(request: JWTTransactionRequest) -> TransactionAccepted:
-    return process_jwt_transaction(request.transaction)
+def transaction_with_jwt(
+    request: JWTTransactionRequest,
+    session: Session = Depends(get_transaction_session),
+) -> TransactionAccepted:
+    return process_jwt_transaction(request.transaction, session)
