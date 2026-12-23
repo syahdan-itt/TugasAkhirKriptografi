@@ -1,22 +1,27 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from src.Controller.TransactionController import router as transaction_router
-import os
-from dotenv import load_dotenv
+from src.core.database import init_db
 
-load_dotenv()
 
-app = FastAPI()
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 app.include_router(transaction_router)
 
 @app.get("/")
 def main():
-    from src.Services.Cryptograph.JWTService import generate_signature, default_header
+    from src.Services.Cryptograph.JWTService import generate_token, default_header
     payload: dict = {
         "status": "success",
         "message": "Welcome to the Transaction API",
-        "amount": 1000,
     }
-    return {
-        "token": generate_signature(default_header, payload)
-    }
+
+    return JSONResponse(payload, 200)

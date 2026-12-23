@@ -1,53 +1,57 @@
-from src.Services.JSONService import *
+import base64
+import hashlib
 import hmac
-from dotenv import load_dotenv
+import json
 import os
+import time
+
+from dotenv import load_dotenv
 
 load_dotenv()
 
-default_header = {
-    "typ": "JWT",
-    "alg": "HS256"
-}
-
-def generate_signature(header: dict, payload: dict):
-    """
-    generate_signature generates a signature for the given header and payload using the provided secret key.
-    
-    Args:
-        header (dict): The header of the JWT.
-        payload (dict): The payload of the JWT.
-        secret (str): The secret key used for signing.
-        
-    Returns:
-        str: The generated signature as a URL-safe base64-encoded string.
-    """
-    
-    secret: str = os.getenv("JWT_SECRET")
-    
-    # Convert the header and payload to JSON strings
-    header_json = base64_urlsafe_encode(header)
-    payload_json = base64_urlsafe_encode(payload)
-    
-    # Concatenate the header and payload with a dot
-    structured_data = f"{header_json}.{payload_json}"
-    
-    # Generate the signature using HMAC with SHA-256
-    signature = hmac.new(secret, structured_data, "sha-256").digest()
-    encoded_signature = base64_urlsafe_encode(signature)
-    
-    token = f"{header_json}.{payload_json}.{encoded_signature}"
-    
-    return token
+default_header = {"typ": "JWT", "alg": "HS256"}
 
 
-def verify_token(token: str):
+def b64url_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+def b64url_decode(data: str) -> bytes:
+    return base64.urlsafe_b64decode(data + "=" * (-len(data) % 4))
+
+
+def _json_b64(obj: dict) -> str:
+    return b64url_encode(json.dumps(obj, separators=(",", ":")).encode())
+
+
+def _sign(signing_input: str) -> bytes:
     secret = os.getenv("JWT_SECRET")
-    
-    # Split the token into its components
+    if not secret:
+        raise RuntimeError("JWT_SECRET belum diset di .env")
+    return hmac.new(secret.encode(), signing_input.encode(), hashlib.sha256).digest()
+
+
+def generate_token(header: dict, payload: dict) -> str:
+    signing_input = f"{_json_b64(header)}.{_json_b64(payload)}"
+    return f"{signing_input}.{b64url_encode(_sign(signing_input))}"
+
+
+def verify_token(token: str) -> dict:
     try:
         header_b64, payload_b64, signature_b64 = token.split(".")
     except ValueError:
-        raise ValueError("Invalid token format. Token must have three parts separated by dots.")
-    
-    
+        raise ValueError("Token harus punya 3 bagian dipisah titik.")
+
+    expected = b64url_encode(_sign(f"{header_b64}.{payload_b64}"))
+    if not is_valid_token(expected, signature_b64):
+        raise ValueError("Signature tidak valid.")
+
+    payload = json.loads(b64url_decode(payload_b64))
+    if "exp" in payload and payload["exp"] < time.time():
+        raise ValueError("Token expired.")
+    return payload
+
+def is_valid_token(header_dot_payload: str, signature_b64: str) -> bool:
+    if not hmac.compare_digest(header_dot_payload, signature_b64):
+        return False
+    return True

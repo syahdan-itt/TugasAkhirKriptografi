@@ -1,30 +1,31 @@
-# TATA CARA BOOTING APLIKASI BACKEND
-- Pastikan laptop sudah memiliki python versi 3.14 & nodejs
-- Jalankan perintah di bawah ini untuk setup .env
-```javascript
-powershell>> node
+# Transaction API
 
-const crypto = require('crypto')
-console.log(crypto.randomBytes(32).toString('hex'))
-```
-lalu copy string random  atau kode acak yg ada dan ketik perintah berikut di terminal untuk menggenerate file .env
-```
-!\bin\bash
-touch .env
+## Menjalankan dengan Docker
+
+Pastikan Docker Desktop sudah berjalan. Buat file `.env` dari template:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-lalu di dalam file .env, pastekan kode acak / key untuk hash jwt dengan keyword JWT_SECRET
+Ganti nilai `JWT_SECRET` dan password MySQL di `.env`. Secret JWT dapat dibuat
+dengan perintah:
 
-```.env
-JWT_SECRET=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-atau kalian bisa pakai password generator aja supaya lebih mudah alih alih pakai nodejs
+Kemudian build dan jalankan aplikasi:
 
-### setelah itu kalian jalankan perintah ini di direktori project
-```!/bin/bash
-python -m venv venv
-./venv/Scripts/activate
-
-pip install -r requirements.txt
+```powershell
+docker compose up --build
 ```
+
+API tersedia di <http://localhost:8000> dan dokumentasi interaktif di
+<http://localhost:8000/docs>. Hentikan container dengan `Ctrl+C`; untuk
+menghapus container, jalankan `docker compose down`. Data MySQL tetap tersimpan
+di volume Docker `mysql_data`; untuk menghapusnya juga, gunakan
+`docker compose down --volumes`.
+
+Jangan commit file `.env`; file tersebut berisi secret lokal. Ganti semua nilai
+contoh sebelum menggunakan konfigurasi ini di lingkungan selain lokal.
