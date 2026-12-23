@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JESON · Demo A/B integritas transaksi</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#59636e; --line:#d0d7de; --ok:#1a7f37; --bad:#cf222e; --bg:#f6f8fa; }
+  * { box-sizing: border-box; }
+  body { font: 15px/1.5 system-ui, sans-serif; color: var(--ink); margin: 0; background: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.lead { color: var(--muted); margin-top: 0; }
+  textarea, input { width: 100%; font: 13px ui-monospace, monospace; padding: 8px; border: 1px solid var(--line); border-radius: 6px; }
+  label { font-weight: 600; display: block; margin: 14px 0 4px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 6px; border: 1px solid var(--ink); background: var(--ink); color: #fff; cursor: pointer; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .panel { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--bg); }
+  .panel h2 { font-size: 1.05rem; margin: 0 0 2px; }
+  .case { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px; }
+  .status { font-weight: 700; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--bad); }
+  pre { margin: 6px 0 0; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 160px; overflow: auto; }
+  .note { background: #fff8c5; border: 1px solid #d4a72c; border-radius: 6px; padding: 8px 12px; margin: 12px 0; font-size: 13px; }
+  code { background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Demo integritas transaksi · A plain JSON vs B JWT HS256</h1>
+  <p class="lead">Jika nominal diubah setelah request disusun, apakah server dapat mendeteksinya? Halaman ini tidak memiliki secret dan tidak menandatangani apa pun.</p>
+
+  <div class="note">
+    <strong>Langkah:</strong> (1) di terminal jalankan <code>python generate_transaction_token.py</code> untuk membuat JWT sintetis (berlaku 60 detik, jti baru). (2) Tempel di bawah dan klik jalankan.
+    Setiap token hanya dapat dipakai sekali oleh B di mode fungsional (jti), jadi buat token baru untuk setiap percobaan.
+  </div>
+
+  <label for="token">JWT sintetis dari generator lokal</label>
+  <textarea id="token" rows="3" spellcheck="false" placeholder="eyJhbGciOi..."></textarea>
+  <label for="amount">Nominal setelah diubah (rupiah, bilangan bulat positif)</label>
+  <input id="amount" type="number" min="1" step="1" value="15000">
+  <p><button id="run" type="button">Jalankan demo</button> <span id="error" class="status bad"></span></p>
+
+  <div id="decoded" hidden>
+    <p><strong>Payload hasil pembacaan Base64URL:</strong> membaca payload tidak membuktikan keutuhan. Hanya server yang dapat memverifikasi tanda tangan.</p>
+    <pre id="decodedPayload"></pre>
+  </div>
+
+  <div class="grid">
+    <section class="panel" id="panelA">
+      <h2>A · POST /transaction-without-jwt</h2>
+      <span>JSON langsung, tanpa tanda tangan.</span>
+    </section>
+    <section class="panel" id="panelB">
+      <h2>B · POST /transaction</h2>
+      <span>JWT HS256; payload diubah, signature asli dipertahankan.</span>
+    </section>
+  </div>
+</main>
+<script src="demo.js"></script>
+<script>
+  function caseBlock(title, result, explanation) {
+    const box = document.createElement("div");
+    box.className = "case";
+    const head = document.createElement("div");
+    const label = document.createElement("strong");
+    label.textContent = title + " · HTTP ";
+    const status = document.createElement("span");
+    status.className = "status " + (result.status === 200 ? "ok" : "bad");
+    status.textContent = result.status;
+    head.append(label, status);
+    const note = document.createElement("div");
+    note.textContent = explanation;
+    const req = document.createElement("pre");
+    req.textContent = "Request: " + JSON.stringify(result.request, null, 2);
+    const res = document.createElement("pre");
+    res.textContent = "Respons: " + JSON.stringify(result.json, null, 2);
+    box.append(head, note, req, res);
+    return box;
+  }
+
+  document.getElementById("run").addEventListener("click", async () => {
+    const error = document.getElementById("error");
+    error.textContent = "";
+    for (const id of ["panelA", "panelB"]) document.querySelectorAll("#" + id + " .case").forEach((n) => n.remove());
+    try {
+      const amount = Number(document.getElementById("amount").value);
+      if (!Number.isInteger(amount) || amount < 1) throw new Error("Nominal harus bilangan bulat positif.");
+      const token = document.getElementById("token").value;
+      const out = await runDemo("", token, amount);
+      document.getElementById("decoded").hidden = false;
+      document.getElementById("decodedPayload").textContent = JSON.stringify(out.original, null, 2);
+      const a = document.getElementById("panelA"), b = document.getElementById("panelB");
+      a.append(caseBlock("Data awal", out.a.original, "Valid secara skema, diterima."));
+      a.append(caseBlock("Nominal diubah", out.a.changed, "Perubahan tetap valid secara skema, sehingga ikut diterima: A tidak dapat membuktikan keutuhan data."));
+      b.append(caseBlock("Token asli", out.b.original, "Tanda tangan cocok, diterima dan jti dicatat sekali pakai."));
+      b.append(caseBlock("Payload diubah", out.b.changed, "Payload berubah dengan signature lama: tanda tangan tidak lagi cocok, ditolak (422)."));
+    } catch (e) {
+      error.textContent = e.message;
+    }
+  });
+</script>
+</body>
+</html>

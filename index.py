@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from src.Controller.TransactionController import router as transaction_router
 from src.core.config import is_benchmark_mode
 from src.core.database import init_db
@@ -21,6 +23,11 @@ app = FastAPI(lifespan=lifespan)
 
 register_exception_handlers(app)
 app.include_router(transaction_router)
+app.mount(
+    "/demo",
+    StaticFiles(directory=Path(__file__).parent / "src" / "static" / "demo", html=True),
+    name="demo",
+)
 
 @app.get("/")
 def main():

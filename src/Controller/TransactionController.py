@@ -32,8 +32,10 @@ def get_transaction_session() -> Iterator[Session | None]:
     "/transaction-without-jwt",
     response_model=TransactionAccepted,
     description=(
-        "A · Plain JSON request without JWT. Schema and data rules are the same "
-        "as B, but nothing proves the data was unchanged after it was composed."
+        "A · Plain JSON request without JWT, no login needed. Try it in Swagger "
+        "with the default example after refreshing `iat`/`exp` and using a new `jti` "
+        "(for example iat = now, exp = now + 60). Schema and data rules are the "
+        "same as B, but nothing proves the data was unchanged after it was composed."
     ),
 )
 def transaction_without_jwt(request: TransactionRequest) -> TransactionAccepted:
@@ -44,8 +46,11 @@ def transaction_without_jwt(request: TransactionRequest) -> TransactionAccepted:
     "/transaction",
     response_model=TransactionAccepted,
     description=(
-        "B · One compact JWT (HS256) in `transaction`, no user authentication. "
-        "The signature and claims are verified before any transaction data is used."
+        "B · One compact JWT (HS256) in `transaction`, no login needed. To try it "
+        "in Swagger, generate a fresh synthetic token locally with "
+        "`python generate_transaction_token.py` (valid 60 seconds, new `jti`), "
+        "then paste it as `transaction`. The signature and claims are verified "
+        "before any transaction data is used."
     ),
 )
 def transaction_with_jwt(

@@ -11,7 +11,7 @@ COPY requirements.txt .
 RUN python -m venv "$VIRTUAL_ENV" \
     && pip install --no-cache-dir -r requirements.txt
 
-COPY index.py .
+COPY index.py generate_transaction_token.py ./
 COPY src/ ./src/
 
 EXPOSE 8000
