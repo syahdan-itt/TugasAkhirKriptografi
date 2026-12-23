@@ -53,8 +53,10 @@ library; RFC 7519 and RFC 7518 define the JWT and HS256 standards used here.
 `bcrypt` is not used and was removed because password hashing and user
 accounts are outside this project's scope.
 
-Without `DB_HOST`, the local application uses SQLite (`app.sqlite`). Docker
-Compose configures MySQL using the `MYSQL_*` variables in `.env`.
+Without `DB_HOST`, the local application uses SQLite (`app.sqlite`), and the
+request dependency creates a fresh SQLModel session for each request. Docker
+Compose configures MySQL using the `MYSQL_*` variables in `.env`; persistence
+tests use isolated SQLite databases.
 
 ## Running with Docker
 
