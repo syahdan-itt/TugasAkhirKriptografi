@@ -2,9 +2,9 @@
 
 [Analisis awal](ANALISIS.md) · [Panduan kerja](../../.agents/README.md) · [Tugas 4](../../Tugas4_JESON.pdf)
 
-**21 kartu** · 14 not-started · 0 in-progress · 7 done
+**21 kartu** · 9 not-started · 5 in-progress · 7 done
 
-**Berikutnya** [008 · Siapkan data sintetis dan pengujian API terisolasi](not-started/008-lingkungan-pytest.md)
+**Berikutnya** [018 · Tetapkan HTTPS lokal dan catat lingkungan pengukuran](in-progress/018-protokol-uji.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -22,13 +22,13 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [010 · Hubungkan login, access token dan profil](not-started/010-login-me.md) | not-started | M3 | Syahdan | 007, 009 |
 | [011 · Terbitkan token transaksi dari body kanonik](not-started/011-prepare.md) | not-started | M3 | Syahdan | 004, 010 |
 | [012 · Verifikasi dan simpan transaksi satu kali](not-started/012-simpan-transaksi.md) | not-started | M3 | Syahdan dan Sirojul | 006, 011 |
-| [013 · Catat alasan penolakan API](not-started/013-log-penolakan.md) | not-started | M3 | Syahdan | 010, 012 |
+| [013 · Catat alasan penolakan API](in-progress/013-log-penolakan.md) | in-progress | M3 | Syahdan | 010, 012 |
 | [014 · Otomatiskan U1–U8 pada profil](not-started/014-uji-akses.md) | not-started | M4 | Mahardika | 010, 013 |
 | [015 · Otomatiskan U9–U11 dan kontrol transaksi valid](not-started/015-uji-integritas.md) | not-started | M4 | Mahardika | 012, 013 |
-| [016 · Sediakan tiga endpoint pembanding tanpa database](not-started/016-endpoint-benchmark.md) | not-started | M4 | Mahardika dan Syahdan | 011 |
-| [017 · Arahkan k6 ke skenario A, B dan C lokal](not-started/017-skrip-k6.md) | not-started | M4 | Mahardika | 016 |
-| [018 · Tetapkan HTTPS lokal dan catat lingkungan pengukuran](not-started/018-protokol-uji.md) | not-started | M4 | Sirojul | 002 |
-| [019 · Ukur overhead dan rangkum median hasil k6](not-started/019-hasil-performa.md) | not-started | M4 | Mahardika dan Fadella | 017, 018 |
+| [016 · Sediakan tiga endpoint pembanding tanpa database](in-progress/016-endpoint-benchmark.md) | in-progress | M4 | Mahardika dan Syahdan | 011 |
+| [017 · Arahkan k6 ke skenario A, B dan C lokal](in-progress/017-skrip-k6.md) | in-progress | M4 | Mahardika | 016 |
+| [018 · Tetapkan HTTPS lokal dan catat lingkungan pengukuran](in-progress/018-protokol-uji.md) | in-progress | M4 | Sirojul | 002 |
+| [019 · Ukur overhead dan rangkum median hasil k6](in-progress/019-hasil-performa.md) | in-progress | M4 | Mahardika dan Fadella | 017, 018 |
 | [020 · Verifikasi metode paper dan siapkan tabel hasil](not-started/020-metode-paper.md) | not-started | M4 | Fadella | 001 |
 | [021 · Finalisasi laporan, presentasi dan repositori](not-started/021-laporan-demo.md) | not-started | M5 | Sirojul dan Fadella bersama tim | 014, 015, 019, 020 |
 
