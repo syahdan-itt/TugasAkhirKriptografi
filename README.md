@@ -71,6 +71,12 @@ menggunakan model SQLModel yang sama.
 
 ## Kontrak transaksi saat ini
 
+Registrasi akun tersedia di `POST /auth/register` dengan field `username` dan
+`password`. Password disimpan sebagai hash bcrypt; respons hanya memuat id,
+username, dan role. `POST /auth/login` menerima kredensial yang sama dan
+mengembalikan access token Bearer. `GET /me` memerlukan access token yang sah
+dan hanya mengembalikan username serta role.
+
 Kedua endpoint menerima body yang sama:
 
 ```json
@@ -83,12 +89,13 @@ Kedua endpoint menerima body yang sama:
 
 `amount` wajib berupa integer rupiah positif (bukan angka desimal atau string).
 Klien mengirim access token pada header
-`Authorization: Bearer <access-token>`. Pada `POST /transactions`, token
-transaksi dikirim terpisah melalui `X-Transaction-Token`. Endpoint
-`POST /transactions/prepare` dan `POST /transactions` sudah tercantum di
-OpenAPI, tetapi sementara mengembalikan HTTP 501 sampai implementasi prepare
-dan penyimpanan transaksi dikerjakan pada kartu berikutnya. Belum ada respons
-sukses kosong.
+`Authorization: Bearer <access-token>` ke kedua endpoint. `POST
+/transactions/prepare` menghitung SHA-256 atas JSON kanonik (kunci terurut,
+spasi dihilangkan, UTF-8), lalu mengembalikan `transaction_token` dengan masa
+berlaku 60 detik tanpa menyimpan transaksi. Kirim token itu melalui
+`X-Transaction-Token` ke `POST /transactions`; sukses mengembalikan HTTP 201
+dan id transaksi. Token transaksi sekali pakai, body yang berubah ditolak,
+dan token yang invalid atau kedaluwarsa tidak disimpan.
 
 Contoh body yang dapat dipakai untuk dokumentasi API tersedia di
 `transaction-with-jwt.json` dan `transaction-without-jwt.json`.

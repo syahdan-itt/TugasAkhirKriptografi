@@ -22,3 +22,8 @@ class TransactionRequest(BaseModel):
 class TransactionPrepareResponse(BaseModel):
     transaction_token: str
     expires_in: int
+
+
+class TransactionCreateResponse(BaseModel):
+    status: str
+    transaction_id: int

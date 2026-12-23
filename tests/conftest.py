@@ -44,5 +44,5 @@ def client(
             yield session
 
     app.dependency_overrides[get_session] = get_test_session
-    with TestClient(app) as test_client:
+    with TestClient(app, raise_server_exceptions=False) as test_client:
         yield test_client

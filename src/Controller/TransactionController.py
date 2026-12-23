@@ -1,17 +1,23 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
+from sqlmodel import Session
 
 from src.Controller.AuthDependencies import get_current_user
 from src.Requests.TransactionRequest import (
+    TransactionCreateResponse,
     TransactionPrepareResponse,
     TransactionRequest,
 )
 from src.Services.Cryptograph.JWTService import TRANSACTION_TOKEN_LIFETIME
 from src.Services.TransactionService import (
+    InvalidTransactionTokenError,
+    TransactionHashMismatchError,
+    TransactionTokenAlreadyUsedError,
     prepare_transaction as service_prepare_transaction,
     save_transaction as service_save_transaction,
 )
+from src.core.database import get_session
 
 router = APIRouter(prefix="/transactions", tags=["Transactions"])
 
@@ -37,24 +43,44 @@ def prepare_transaction(
 
 @router.post(
     "",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    status_code=status.HTTP_201_CREATED,
+    response_model=TransactionCreateResponse,
     description=(
         "Menerima access token melalui Authorization: Bearer <token> dan "
-        "token transaksi melalui X-Transaction-Token. Verifikasi dan penyimpanan "
-        "belum diimplementasikan."
+        "token transaksi melalui X-Transaction-Token. Token sekali pakai "
+        "diverifikasi sebelum transaksi disimpan."
     ),
 )
-async def create_transaction(
+def create_transaction(
     request: TransactionRequest,
-    authorization: Annotated[str, Header(description="Bearer access token")],
+    _: dict = Depends(get_current_user),
+    session: Session = Depends(get_session),
     transaction_token: Annotated[
         str, Header(alias="X-Transaction-Token", description="Token transaksi")
-    ],
-) -> None:
+    ] = ...,
+) -> TransactionCreateResponse:
     try:
-        service_save_transaction(request, authorization, transaction_token)
-    except NotImplementedError as exc:
+        saved_transaction = service_save_transaction(
+            request,
+            transaction_token,
+            session,
+        )
+    except InvalidTransactionTokenError as exc:
         raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
+            status_code=status.HTTP_401_UNAUTHORIZED,
             detail=str(exc),
         ) from exc
+    except TransactionHashMismatchError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(exc),
+        ) from exc
+    except TransactionTokenAlreadyUsedError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(exc),
+        ) from exc
+    return TransactionCreateResponse(
+        status="success",
+        transaction_id=saved_transaction.id,
+    )
