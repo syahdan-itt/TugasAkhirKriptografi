@@ -22,4 +22,9 @@ Jalankan uji singkat tiap skenario. Periksa status dan respons, label metrik, RP
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+**Berkas:** `benchmark/k6-bench.js`.
+
+**Selesai (statis).** `BASE_URL`, `SCENARIO`, `VUS`, `DURATION` dapat diatur; POST ke A/B/C dengan data sintetis; token dibuat di luar request terukur dan diperbarui tiap 30 detik; p(95) dan p(99) di ringkasan; string kanonik k6 diuji cocok dengan service.
+
+**Belum diverifikasi.** k6 tidak terpasang di mesin ini, jadi uji singkat tiap skenario (status, label, RPS, error) belum dijalankan. Kriteria sengaja belum dicentang.
+
