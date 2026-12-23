@@ -4,9 +4,9 @@
 
 **A** `POST /transaction-without-jwt` menerima plain JSON. **B** `POST /transaction` memverifikasi JWT HS256 (RFC 7519). Keduanya tanpa autentikasi pengguna.
 
-**21 kartu** · 5 not-started · 0 in-progress · 16 done
+**21 kartu** · 4 not-started · 0 in-progress · 17 done
 
-**Berikutnya** [017 · Ukur A dan B dengan k6 lokal](not-started/017-skrip-k6.md)
+**Berikutnya** [018 · Dokumentasikan lingkungan dan protokol eksperimen](not-started/018-protokol-uji.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -28,7 +28,7 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [014 · Otomatiskan U1–U8 untuk POST /transaction](done/014-uji-jwt.md) | done | M4 | Mahardika | 010, 013 |
 | [015 · Bandingkan perubahan data dan uji replay U9–U11](done/015-uji-integritas.md) | done | M4 | Mahardika | 009, 012, 013 |
 | [016 · Pisahkan pengukuran A/B dari penyimpanan](done/016-mode-pengukuran.md) | done | M4 | Syahdan dan Mahardika | 009, 010, 012 |
-| [017 · Ukur A dan B dengan k6 lokal](not-started/017-skrip-k6.md) | not-started | M4 | Mahardika | 016 |
+| [017 · Ukur A dan B dengan k6 lokal](done/017-skrip-k6.md) | done | M4 | Mahardika | 016 |
 | [018 · Dokumentasikan lingkungan dan protokol eksperimen](not-started/018-protokol-uji.md) | not-started | M4 | Sirojul dan Mahardika | 005 |
 | [019 · Hitung median hasil dan overhead JWT](not-started/019-hasil-performa.md) | not-started | M4 | Mahardika dan Fadella | 017, 018 |
 | [020 · Verifikasi paper dan siapkan tabel penelitian](not-started/020-metode-paper.md) | not-started | M4 | Fadella | 001 |
