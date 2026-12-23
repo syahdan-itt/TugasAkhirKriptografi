@@ -13,7 +13,7 @@ README menjelaskan HTTP lokal. Belum ada keterangan HTTPS atau spesifikasi lapto
 ## Kriteria selesai
 
 - [ ] Siapkan HTTPS lokal dengan mkcert atau sertifikat lokal lain. Bila hanya HTTP lokal tersedia, tulis keterbatasannya sesuai alternatif PDF.
-- [ ] Catat CPU, RAM, OS, versi perangkat lunak, konfigurasi server, protokol dan lokasi generator beban. Gunakan laptop yang sama untuk semua skenario.
+- [x] Catat CPU, RAM, OS, versi perangkat lunak, konfigurasi server, protokol dan lokasi generator beban. Gunakan laptop yang sama untuk semua skenario.
 
 ## Cara memeriksa
 
@@ -21,4 +21,9 @@ Cek koneksi API dari klien uji dengan protokol yang dipilih dan dokumentasikan c
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+**Berkas:** `benchmark/PENGUKURAN.md`.
+
+**Selesai.** Spesifikasi laptop (CPU, RAM, OS), versi, konfigurasi server dan lokasi generator beban dicatat. Versi k6 diisi saat pengukuran.
+
+**Belum.** mkcert tidak terpasang, jadi HTTPS belum disiapkan atau diuji; langkahnya didokumentasikan dan keterbatasan HTTP loopback ditulis. Kriteria HTTPS dan cek koneksi klien tetap terbuka.
+
