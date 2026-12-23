@@ -1,8 +1,13 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 
-from src.Requests.TransactionRequest import TransactionRequest
+from src.Controller.AuthDependencies import get_current_user
+from src.Requests.TransactionRequest import (
+    TransactionPrepareResponse,
+    TransactionRequest,
+)
+from src.Services.Cryptograph.JWTService import TRANSACTION_TOKEN_LIFETIME
 from src.Services.TransactionService import (
     prepare_transaction as service_prepare_transaction,
     save_transaction as service_save_transaction,
@@ -13,23 +18,21 @@ router = APIRouter(prefix="/transactions", tags=["Transactions"])
 
 @router.post(
     "/prepare",
-    status_code=status.HTTP_501_NOT_IMPLEMENTED,
+    response_model=TransactionPrepareResponse,
     description=(
         "Menerima access token melalui Authorization: Bearer <token>. "
-        "Penerbitan token transaksi belum diimplementasikan."
+        "Mengembalikan token transaksi untuk body kanonik."
     ),
 )
-async def prepare_transaction(
+def prepare_transaction(
     request: TransactionRequest,
-    authorization: Annotated[str, Header(description="Bearer access token")],
-) -> None:
-    try:
-        service_prepare_transaction(request, authorization)
-    except NotImplementedError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=str(exc),
-        ) from exc
+    _: dict = Depends(get_current_user),
+) -> TransactionPrepareResponse:
+    token = service_prepare_transaction(request)
+    return TransactionPrepareResponse(
+        transaction_token=token,
+        expires_in=int(TRANSACTION_TOKEN_LIFETIME.total_seconds()),
+    )
 
 
 @router.post(

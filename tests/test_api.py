@@ -4,7 +4,11 @@ from sqlalchemy.engine import Engine
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
+from src.Entities.Transaction import Transaction
 from src.Entities.User import User
+from src.Requests.TransactionRequest import TransactionRequest
+from src.Services.Cryptograph.JWTService import verify_transaction_token
+from src.Services.TransactionService import canonical_transaction_hash
 
 
 def test_api_and_database_fixtures_are_ready(
@@ -105,3 +109,66 @@ def test_login_and_profile_reject_invalid_credentials_or_tokens(
     assert "access_token" not in bad_login.json()
     assert no_token.status_code == 401
     assert invalid_token.status_code == 401
+
+
+def _registered_access_token(client: TestClient) -> str:
+    password = "synthetic-password-008"
+    client.post(
+        "/auth/register",
+        json={"username": "synthetic-user", "password": password},
+    )
+    response = client.post(
+        "/auth/login",
+        json={"username": "synthetic-user", "password": password},
+    )
+    assert response.status_code == 200
+    return response.json()["access_token"]
+
+
+def test_prepare_uses_canonical_body_and_unique_short_lived_tokens(
+    client: TestClient, isolated_engine: Engine
+) -> None:
+    authorization = {"Authorization": f"Bearer {_registered_access_token(client)}"}
+    first_body = {
+        "sender": "synthetic-001",
+        "recipient": "synthetic-002",
+        "amount": 4500,
+    }
+    reordered_body = {
+        "amount": 4500,
+        "recipient": "synthetic-002",
+        "sender": "synthetic-001",
+    }
+
+    first = client.post(
+        "/transactions/prepare", json=first_body, headers=authorization
+    )
+    second = client.post(
+        "/transactions/prepare", json=reordered_body, headers=authorization
+    )
+
+    assert first.status_code == second.status_code == 200
+    first_token = verify_transaction_token(first.json()["transaction_token"])
+    second_token = verify_transaction_token(second.json()["transaction_token"])
+    assert first_token["tx_hash"] == second_token["tx_hash"]
+    assert first_token["tx_hash"] == canonical_transaction_hash(
+        TransactionRequest.model_validate(first_body)
+    )
+    assert first_token["jti"] != second_token["jti"]
+    assert first_token["exp"] - first_token["iat"] == 60
+    assert first.json()["expires_in"] == 60
+    with Session(isolated_engine) as session:
+        assert session.exec(select(Transaction)).all() == []
+
+
+def test_prepare_requires_access_token(client: TestClient) -> None:
+    response = client.post(
+        "/transactions/prepare",
+        json={
+            "sender": "synthetic-001",
+            "recipient": "synthetic-002",
+            "amount": 4500,
+        },
+    )
+
+    assert response.status_code == 401
