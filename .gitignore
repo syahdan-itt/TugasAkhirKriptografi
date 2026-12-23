@@ -3,4 +3,5 @@ venv
 .env
 /.idea
 *.json
-*.pdf
+!transaction-with-jwt.json
+!transaction-without-jwt.json

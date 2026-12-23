@@ -2,9 +2,9 @@
 
 [Analisis awal](ANALISIS.md) · [Panduan kerja](../../.agents/README.md) · [Tugas 4](../../Tugas4_JESON.pdf)
 
-**21 kartu** · 14 not-started · 4 in-progress · 3 done
+**21 kartu** · 14 not-started · 0 in-progress · 7 done
 
-**Berikutnya** [004 · Selaraskan rute dan skema transaksi](in-progress/004-kontrak-transaksi.md)
+**Berikutnya** [008 · Siapkan data sintetis dan pengujian API terisolasi](not-started/008-lingkungan-pytest.md)
 
 Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil. M2 mencakup riset, M3 prototipe, M4 pengujian dan M5 laporan akhir.
 
@@ -13,10 +13,10 @@ Prioritaskan kartu parsial yang prasyaratnya selesai, lalu ikuti nomor terkecil.
 | [001 · Dokumentasikan cakupan replikasi](done/001-kebutuhan.md) | done | M2 | Tim JESON | - |
 | [002 · Siapkan kerangka FastAPI dan konfigurasi Docker](done/002-kerangka-api.md) | done | M3 | Sirojul | 001 |
 | [003 · Uji fungsi dasar Base64URL dan tanda tangan HS256](done/003-utilitas-encoding.md) | done | M3 | Syahdan | 001 |
-| [004 · Selaraskan rute dan skema transaksi](in-progress/004-kontrak-transaksi.md) | in-progress | M3 | Syahdan | 002 |
-| [005 · Tetapkan versi pustaka dan lingkungan uji](in-progress/005-dependensi.md) | in-progress | M3 | Sirojul dan Mahardika | 002 |
-| [006 · Lengkapi model pengguna, transaksi dan jti terpakai](in-progress/006-model-database.md) | in-progress | M3 | Sirojul | 004, 005 |
-| [007 · Lengkapi penerbitan dan verifikasi JWT](in-progress/007-verifikasi-jwt.md) | in-progress | M3 | Syahdan | 003, 005 |
+| [004 · Selaraskan rute dan skema transaksi](done/004-kontrak-transaksi.md) | done | M3 | Syahdan | 002 |
+| [005 · Tetapkan versi pustaka dan lingkungan uji](done/005-dependensi.md) | done | M3 | Sirojul dan Mahardika | 002 |
+| [006 · Lengkapi model pengguna, transaksi dan jti terpakai](done/006-model-database.md) | done | M3 | Sirojul | 004, 005 |
+| [007 · Lengkapi penerbitan dan verifikasi JWT](done/007-verifikasi-jwt.md) | done | M3 | Syahdan | 003, 005 |
 | [008 · Siapkan data sintetis dan pengujian API terisolasi](not-started/008-lingkungan-pytest.md) | not-started | M3 | Mahardika | 005 |
 | [009 · Implementasikan registrasi akun](not-started/009-registrasi.md) | not-started | M3 | Syahdan | 006, 008 |
 | [010 · Hubungkan login, access token dan profil](not-started/010-login-me.md) | not-started | M3 | Syahdan | 007, 009 |

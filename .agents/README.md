@@ -1,6 +1,6 @@
 # Panduan kerja JESON
 
-Buka [papan Kanban](../agents/kanban/KANBAN.md) dan [analisis awal](../agents/kanban/ANALISIS.md). Kartu hanya berada di `agents/kanban/`. Folder `.agents/` berisi petunjuk dan alat bantu.
+Buka [papan Kanban](kanban/KANBAN.md) dan [analisis awal](kanban/ANALISIS.md). Kartu hanya berada di `.agents/kanban/`. Folder ini juga berisi petunjuk dan alat bantu.
 
 ## Menjalankan satu kartu
 

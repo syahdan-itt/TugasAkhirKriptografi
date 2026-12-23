@@ -4,7 +4,7 @@ from collections import Counter
 from pathlib import Path
 import re
 
-BOARD = Path(__file__).resolve().parents[1] / "agents" / "kanban"
+BOARD = Path(__file__).resolve().parent / "kanban"
 STATES = ("not-started", "in-progress", "done")
 
 

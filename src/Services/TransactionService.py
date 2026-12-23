@@ -1,12 +1,21 @@
-from typing import Any
-from src.Entities.Transaction import Transaction
+from typing import NoReturn
 
-def transactions_with_jwt(transactions: str) -> dict[str, Any]:
-    return {
-        
-    }
+from src.Requests.TransactionRequest import TransactionRequest
 
 
-def transactions_without_jwt() -> None:
-    
-    return None
+def prepare_transaction(
+    transaction: TransactionRequest, authorization: str
+) -> NoReturn:
+    raise NotImplementedError(
+        "Transaction preparation is not implemented yet."
+    )
+
+
+def save_transaction(
+    transaction: TransactionRequest,
+    authorization: str,
+    transaction_token: str,
+) -> NoReturn:
+    raise NotImplementedError(
+        "Transaction verification and persistence are not implemented yet."
+    )
