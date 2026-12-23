@@ -1,57 +1,30 @@
-from typing import Annotated
+from fastapi import APIRouter, HTTPException, status
 
-from fastapi import APIRouter, Header, HTTPException, status
-
+from src.Requests.JWTTransactionRequest import JWTTransactionRequest
 from src.Requests.TransactionRequest import TransactionRequest
-from src.Services.TransactionService import (
-    prepare_transaction as service_prepare_transaction,
-    save_transaction as service_save_transaction,
-)
 
-router = APIRouter(prefix="/transactions", tags=["Transactions"])
+router = APIRouter(tags=["Transaction integrity"])
 
 
 @router.post(
-    "/prepare",
+    "/transaction-without-jwt",
     status_code=status.HTTP_501_NOT_IMPLEMENTED,
-    description=(
-        "Menerima access token melalui Authorization: Bearer <token>. "
-        "Penerbitan token transaksi belum diimplementasikan."
-    ),
+    description="A · Plain JSON transaction request without JWT.",
 )
-async def prepare_transaction(
-    request: TransactionRequest,
-    authorization: Annotated[str, Header(description="Bearer access token")],
-) -> None:
-    try:
-        service_prepare_transaction(request, authorization)
-    except NotImplementedError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=str(exc),
-        ) from exc
+async def transaction_without_jwt(request: TransactionRequest) -> None:
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="Plain JSON transaction processing is scheduled in task 009.",
+    )
 
 
 @router.post(
-    "",
+    "/transaction",
     status_code=status.HTTP_501_NOT_IMPLEMENTED,
-    description=(
-        "Menerima access token melalui Authorization: Bearer <token> dan "
-        "token transaksi melalui X-Transaction-Token. Verifikasi dan penyimpanan "
-        "belum diimplementasikan."
-    ),
+    description="B · A compact JWT signed with HS256, without user authentication.",
 )
-async def create_transaction(
-    request: TransactionRequest,
-    authorization: Annotated[str, Header(description="Bearer access token")],
-    transaction_token: Annotated[
-        str, Header(alias="X-Transaction-Token", description="Token transaksi")
-    ],
-) -> None:
-    try:
-        service_save_transaction(request, authorization, transaction_token)
-    except NotImplementedError as exc:
-        raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=str(exc),
-        ) from exc
+async def transaction_with_jwt(request: JWTTransactionRequest) -> None:
+    raise HTTPException(
+        status_code=status.HTTP_501_NOT_IMPLEMENTED,
+        detail="JWT transaction processing is scheduled in task 010.",
+    )

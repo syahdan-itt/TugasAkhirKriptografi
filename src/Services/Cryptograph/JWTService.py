@@ -4,11 +4,13 @@ from uuid import uuid4
 
 import jwt
 from dotenv import load_dotenv
+from pydantic import ValidationError
+
+from src.Requests.TransactionRequest import TransactionRequest
 
 load_dotenv()
 
 ALGORITHM = "HS256"
-ACCESS_TOKEN_LIFETIME = timedelta(minutes=15)
 TRANSACTION_TOKEN_LIFETIME = timedelta(seconds=60)
 
 
@@ -28,6 +30,8 @@ def validate_jwt_configuration() -> None:
 
 
 def _numeric_date(value: datetime) -> int:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("Token timestamps must be timezone-aware.")
     return int(value.timestamp())
 
 
@@ -35,100 +39,52 @@ def _encode(payload: dict[str, object]) -> str:
     return jwt.encode(payload, _secret(), algorithm=ALGORITHM)
 
 
-def create_access_token(
-    subject: str,
-    role: str,
-    *,
-    now: datetime | None = None,
-    jti: str | None = None,
-) -> str:
-    if not subject or not role:
-        raise ValueError("Access tokens require a subject and role.")
-
-    issued_at = now or datetime.now(timezone.utc)
-    if issued_at.tzinfo is None:
-        raise ValueError("Token timestamps must be timezone-aware.")
-
-    return _encode(
-        {
-            "token_type": "access",
-            "sub": subject,
-            "role": role,
-            "iat": _numeric_date(issued_at),
-            "exp": _numeric_date(issued_at + ACCESS_TOKEN_LIFETIME),
-            "jti": jti or str(uuid4()),
-        }
-    )
-
-
 def create_transaction_token(
-    tx_hash: str,
+    sub: str,
+    amount: int,
     *,
     now: datetime | None = None,
     jti: str | None = None,
 ) -> str:
-    if not tx_hash:
-        raise ValueError("Transaction tokens require a transaction hash.")
-
-    issued_at = now or datetime.now(timezone.utc)
-    if issued_at.tzinfo is None:
-        raise ValueError("Token timestamps must be timezone-aware.")
-
-    return _encode(
-        {
-            "token_type": "transaction",
-            "tx_hash": tx_hash,
-            "jti": jti or str(uuid4()),
-            "iat": _numeric_date(issued_at),
-            "exp": _numeric_date(issued_at + TRANSACTION_TOKEN_LIFETIME),
-        }
+    issued_at = _numeric_date(now or datetime.now(timezone.utc))
+    transaction = TransactionRequest(
+        sub=sub,
+        jti=jti if jti is not None else str(uuid4()),
+        iat=issued_at,
+        exp=issued_at + int(TRANSACTION_TOKEN_LIFETIME.total_seconds()),
+        amount=amount,
     )
+    return _encode(transaction.model_dump())
 
 
-def _decode(
-    token: str,
-    *,
-    token_type: str,
-    required_claims: list[str],
-) -> dict[str, object]:
+def verify_transaction_token(token: str) -> TransactionRequest:
+    if not isinstance(token, str) or not token:
+        raise TokenValidationError("Token must be a non-empty compact JWT.")
+
     try:
         payload = jwt.decode(
             token,
             _secret(),
             algorithms=[ALGORITHM],
-            options={"require": required_claims},
+            options={
+                "require": ["sub", "jti", "iat", "exp", "amount"],
+                "verify_iat": True,
+                "verify_exp": True,
+            },
         )
     except jwt.InvalidTokenError as exc:
         raise TokenValidationError("Token is invalid or expired.") from exc
 
-    if payload.get("token_type") != token_type:
-        raise TokenValidationError(f"Expected a {token_type} token.")
-    if not isinstance(payload.get("jti"), str) or not payload["jti"]:
-        raise TokenValidationError("Token jti must be a non-empty string.")
-    return payload
-
-
-def verify_access_token(token: str) -> dict[str, object]:
-    payload = _decode(
-        token,
-        token_type="access",
-        required_claims=["sub", "role", "iat", "exp", "jti"],
-    )
-    if not isinstance(payload.get("sub"), str) or not payload["sub"]:
-        raise TokenValidationError("Access token sub must be a non-empty string.")
-    if not isinstance(payload.get("role"), str) or not payload["role"]:
-        raise TokenValidationError("Access token role must be a non-empty string.")
-    return payload
-
-
-def verify_transaction_token(token: str) -> dict[str, object]:
-    payload = _decode(
-        token,
-        token_type="transaction",
-        required_claims=["tx_hash", "jti", "exp"],
-    )
-    if not isinstance(payload.get("tx_hash"), str) or not payload["tx_hash"]:
+    try:
+        transaction = TransactionRequest.model_validate(payload)
+    except ValidationError as exc:
         raise TokenValidationError(
-            "Transaction token tx_hash must be a non-empty string."
-        )
-    return payload
+            "Token claims do not match the transaction contract."
+        ) from exc
+
+    if transaction.exp - transaction.iat > int(
+        TRANSACTION_TOKEN_LIFETIME.total_seconds()
+    ):
+        raise TokenValidationError("Transaction token lifetime exceeds 60 seconds.")
+
+    return transaction

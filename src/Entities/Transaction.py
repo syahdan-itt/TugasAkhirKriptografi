@@ -1,24 +1,14 @@
-from typing import Any
-
-from sqlalchemy import event
+from sqlalchemy import BigInteger, Index
 from sqlmodel import Field, SQLModel
 
 
 class Transaction(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
-    sender: str | None = Field(default=None, index=True)
-    recipient: str | None = Field(default=None)
-    amount: int | None = Field(default=None, ge=1)
+    # Nullable fields preserve legacy rows whose JWT claims are unknown.
+    sub: str | None = Field(default=None, max_length=255)
+    jti: str | None = Field(default=None, max_length=36)
+    iat: int | None = Field(default=None, sa_type=BigInteger)
+    exp: int | None = Field(default=None, sa_type=BigInteger)
+    amount: int | None = Field(default=None)
 
-    # Retain the old columns so existing databases remain readable during migration.
-    name: str | None = Field(default=None)
-    description: str | None = Field(default=None)
-    ammount: int | None = Field(default=None)
-
-@event.listens_for(Transaction, "before_insert")
-def _populate_legacy_columns(
-    _: Any, __: Any, target: Transaction
-) -> None:
-    target.name = target.name or target.sender
-    target.description = target.description or target.recipient
-    target.ammount = target.ammount if target.ammount is not None else target.amount
+    __table_args__ = (Index("uq_transaction_jti", "jti", unique=True),)

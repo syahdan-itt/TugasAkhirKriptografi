@@ -2,7 +2,16 @@ import os
 from collections.abc import Iterator
 
 from dotenv import load_dotenv
-from sqlalchemy import Integer, String, URL, event, inspect, update
+from sqlalchemy import (
+    BigInteger,
+    Index,
+    Integer,
+    String,
+    URL,
+    event,
+    inspect,
+    update,
+)
 from sqlalchemy.engine import Engine
 from sqlmodel import MetaData, Session, SQLModel, Table, create_engine
 
@@ -43,8 +52,10 @@ def migrate_transaction_columns(target_engine: Engine) -> None:
         column["name"] for column in inspector.get_columns("transaction")
     }
     new_columns = {
-        "sender": String(255),
-        "recipient": String(255),
+        "sub": String(255),
+        "jti": String(36),
+        "iat": BigInteger(),
+        "exp": BigInteger(),
         "amount": Integer(),
     }
     quote = target_engine.dialect.identifier_preparer.quote
@@ -59,17 +70,27 @@ def migrate_transaction_columns(target_engine: Engine) -> None:
                 )
 
         table = Table("transaction", MetaData(), autoload_with=connection)
-        for current, legacy in (
-            ("sender", "name"),
-            ("recipient", "description"),
-            ("amount", "ammount"),
-        ):
-            if current in table.c and legacy in table.c:
-                connection.execute(
-                    update(table)
-                    .where(table.c[current].is_(None))
-                    .values({current: table.c[legacy]})
-                )
+        if "ammount" in table.c:
+            connection.execute(
+                update(table)
+                .where(table.c.amount.is_(None))
+                .where(table.c.ammount.is_not(None))
+                .values(amount=table.c.ammount)
+            )
+
+    has_unique_jti = any(
+        index.get("unique") and index.get("column_names") == ["jti"]
+        for index in inspect(target_engine).get_indexes("transaction")
+    )
+    if not has_unique_jti:
+        transaction_table = Table(
+            "transaction", MetaData(), autoload_with=target_engine
+        )
+        Index(
+            "uq_transaction_jti",
+            transaction_table.c.jti,
+            unique=True,
+        ).create(target_engine, checkfirst=True)
 
 
 def init_db(target_engine: Engine | None = None) -> None:

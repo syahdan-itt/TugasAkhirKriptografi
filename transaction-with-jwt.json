@@ -1,5 +1,3 @@
 {
-  "sender": "rekening-001",
-  "recipient": "rekening-002",
-  "amount": 10000
+  "transaction": "<JWT compact>"
 }

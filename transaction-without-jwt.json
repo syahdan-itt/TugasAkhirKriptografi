@@ -1,5 +1,7 @@
 {
-  "sender": "rekening-001",
-  "recipient": "rekening-002",
+  "sub": "rekening-001",
+  "jti": "demo-0001",
+  "iat": 1800000000,
+  "exp": 1800000060,
   "amount": 10000
 }
