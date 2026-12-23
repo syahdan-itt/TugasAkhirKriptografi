@@ -52,3 +52,56 @@ def test_register_rejects_duplicate_username(client: TestClient) -> None:
     assert first_response.status_code == 201
     assert duplicate_response.status_code == 409
     assert "password" not in duplicate_response.text.lower()
+
+
+def test_login_returns_access_token_and_me_hides_credentials(
+    client: TestClient,
+) -> None:
+    password = "synthetic-password-008"
+    client.post(
+        "/auth/register",
+        json={"username": "synthetic-user", "password": password},
+    )
+
+    login_response = client.post(
+        "/auth/login",
+        json={"username": "synthetic-user", "password": password},
+    )
+
+    assert login_response.status_code == 200
+    token_data = login_response.json()
+    assert token_data["token_type"] == "bearer"
+    assert "password" not in token_data
+    profile_response = client.get(
+        "/me",
+        headers={"Authorization": f"Bearer {token_data['access_token']}"},
+    )
+    assert profile_response.status_code == 200
+    assert profile_response.json() == {
+        "username": "synthetic-user",
+        "role": "user",
+    }
+
+
+def test_login_and_profile_reject_invalid_credentials_or_tokens(
+    client: TestClient,
+) -> None:
+    password = "synthetic-password-008"
+    client.post(
+        "/auth/register",
+        json={"username": "synthetic-user", "password": password},
+    )
+
+    bad_login = client.post(
+        "/auth/login",
+        json={"username": "synthetic-user", "password": "incorrect-password"},
+    )
+    no_token = client.get("/me")
+    invalid_token = client.get(
+        "/me", headers={"Authorization": "Bearer not-a-jwt"}
+    )
+
+    assert bad_login.status_code == 401
+    assert "access_token" not in bad_login.json()
+    assert no_token.status_code == 401
+    assert invalid_token.status_code == 401

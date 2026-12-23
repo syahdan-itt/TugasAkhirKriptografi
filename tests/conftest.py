@@ -9,7 +9,7 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import SQLModel, Session, create_engine
 
 import src.Entities
-from src.Controller.AuthController import router as auth_router
+from src.Controller.AuthController import profile_router, router as auth_router
 from src.Controller.TransactionController import router as transaction_router
 from src.core.database import get_session
 
@@ -36,6 +36,7 @@ def client(
     monkeypatch.setenv("JWT_SECRET", secrets.token_hex(32))
     app = FastAPI()
     app.include_router(auth_router)
+    app.include_router(profile_router)
     app.include_router(transaction_router)
 
     def get_test_session() -> Iterator[Session]:

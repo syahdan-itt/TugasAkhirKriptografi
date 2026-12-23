@@ -31,3 +31,15 @@ def register_user(session: Session, username: str, password: str) -> User:
         raise UserAlreadyExistsError("Username is already registered.") from exc
     session.refresh(user)
     return user
+
+
+def authenticate_user(
+    session: Session, username: str, password: str
+) -> User | None:
+    user = session.exec(select(User).where(User.username == username)).first()
+    password_bytes = password.encode("utf-8")
+    if user is None or len(password_bytes) > 72:
+        return None
+    if not bcrypt.checkpw(password_bytes, user.password_hash.encode("ascii")):
+        return None
+    return user
