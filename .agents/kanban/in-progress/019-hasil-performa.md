@@ -22,4 +22,9 @@ Cocokkan satu baris rekap dengan data mentah dan hitung ulang persentasenya. Pis
 
 ## Bukti penyelesaian
 
-Isi saat selesai dengan berkas yang berubah, perintah atau langkah uji, dan hasil aktual.
+**Berkas:** `benchmark/summarize.py`, `tests/test_summarize.py`.
+
+**Selesai (alat).** Skrip menghitung median antarpercobaan (RPS, rata-rata, p95, p99, error) dan overhead (B-A)/A, (C-A)/A dari ekspor `--summary-export`. Diuji dengan data sintetis (median tahan pencilan, overhead 30% terhitung benar).
+
+**Belum.** Pengukuran nyata belum ada karena 017 dan 018 belum selesai. Kriteria belum dicentang.
+
