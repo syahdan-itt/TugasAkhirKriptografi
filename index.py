@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from src.Controller.TransactionController import router as transaction_router
+from src.core.config import is_benchmark_mode
 from src.core.database import init_db
 from src.core.errors import register_exception_handlers
 from src.Services.Cryptograph.JWTService import validate_jwt_configuration
@@ -11,7 +12,8 @@ from src.Services.Cryptograph.JWTService import validate_jwt_configuration
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     validate_jwt_configuration()
-    init_db()
+    if not is_benchmark_mode():  # also validates TRANSACTION_MODE at startup
+        init_db()
     yield
 
 

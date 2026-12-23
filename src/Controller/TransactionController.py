@@ -4,6 +4,7 @@ from sqlmodel import Session
 from fastapi import APIRouter, Depends
 
 from src.core import database
+from src.core.config import is_benchmark_mode
 
 from src.Requests.JWTTransactionRequest import JWTTransactionRequest
 from src.Requests.TransactionRequest import TransactionRequest
@@ -16,9 +17,15 @@ from src.Services.TransactionService import (
 router = APIRouter(tags=["Transaction integrity"])
 
 
-def get_transaction_session() -> Iterator[Session]:
-    """Per-request database session; tests override this dependency."""
-    yield from database.get_session()
+def get_transaction_session() -> Iterator[Session | None]:
+    """Per-request database session; ``None`` in benchmark mode (no database).
+
+    Tests override this dependency.
+    """
+    if is_benchmark_mode():
+        yield None
+    else:
+        yield from database.get_session()
 
 
 @router.post(
@@ -43,6 +50,6 @@ def transaction_without_jwt(request: TransactionRequest) -> TransactionAccepted:
 )
 def transaction_with_jwt(
     request: JWTTransactionRequest,
-    session: Session = Depends(get_transaction_session),
+    session: Session | None = Depends(get_transaction_session),
 ) -> TransactionAccepted:
     return process_jwt_transaction(request.transaction, session)

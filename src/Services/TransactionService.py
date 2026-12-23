@@ -80,9 +80,13 @@ def verify_jwt_transaction(token: str) -> TransactionRequest:
     return transaction
 
 
-def process_jwt_transaction(token: str, session: Session) -> TransactionAccepted:
+def process_jwt_transaction(
+    token: str, session: Session | None
+) -> TransactionAccepted:
+    """B. ``session`` is ``None`` only in benchmark mode: verify, do not store."""
     transaction = verify_jwt_transaction(token)
-    store_transaction(session, transaction)
+    if session is not None:
+        store_transaction(session, transaction)
     return accepted(transaction)
 
 
