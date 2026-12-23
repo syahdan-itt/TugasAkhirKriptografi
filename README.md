@@ -12,6 +12,15 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 ```
 
+Jalankan pengujian API dengan database SQLite memori dan secret sementara:
+
+```powershell
+python -m pytest
+```
+
+Fixture pengujian membuat ulang skema untuk setiap uji dan tidak menjalankan
+lifespan aplikasi, sehingga tidak membuka `app.sqlite` atau database MySQL.
+
 Isi `JWT_SECRET` di `.env` dengan secret acak minimal 32 byte. Buat nilai
 hexadecimal acak menggunakan:
 
